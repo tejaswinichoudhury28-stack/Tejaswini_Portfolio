@@ -4,6 +4,7 @@ import { Palette, LayoutTemplate, CodeXml, Clapperboard, Star, Loader, Award } f
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import Link from 'next/link';
+import Image from 'next/image';
 
 const certificateIconMap: { [key: string]: React.ReactNode } = {
   'UI/UX Design': <Palette className="h-8 w-8 text-accent" />,
@@ -27,7 +28,13 @@ export default function CertificatesSection() {
       <Card className="transform-gpu bg-background/30 transition-all duration-300 hover:bg-card hover:shadow-2xl hover:shadow-primary/20 flex flex-col">
         <CardHeader>
           <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-primary/10">
-            {certificateIconMap[service.name] || <Award className="h-8 w-8 text-accent" />}
+            {service.certificateUrl ? (
+                <div className="relative h-16 w-16">
+                    <Image src={service.certificateUrl} alt={`${service.name} certificate`} layout="fill" objectFit="cover" className="rounded-lg" />
+                </div>
+            ) : (
+                certificateIconMap[service.name] || <Award className="h-8 w-8 text-accent" />
+            )}
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-2 flex-grow">
@@ -53,13 +60,7 @@ export default function CertificatesSection() {
             </div>
           ) : (
             services?.map((service) => (
-              service.certificateUrl ? (
-                <Link key={service.id} href={service.certificateUrl} target="_blank" rel="noopener noreferrer" className="flex">
-                  <CertificateCard service={service} />
-                </Link>
-              ) : (
-                <CertificateCard key={service.id} service={service} />
-              )
+              <CertificateCard key={service.id} service={service} />
           )))}
         </div>
       </div>
