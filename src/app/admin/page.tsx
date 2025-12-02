@@ -1,197 +1,265 @@
-import {
-  Activity,
-  ArrowUpRight,
-  CreditCard,
-  DollarSign,
-  Users,
-} from 'lucide-react';
-
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
+'use client';
+import { useForm, useFieldArray, SubmitHandler } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useDoc, useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { doc, collection } from 'firebase/firestore';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import Link from 'next/link';
+  setDocumentNonBlocking,
+  addDocumentNonBlocking,
+  deleteDocumentNonBlocking,
+  updateDocumentNonBlocking,
+} from '@/firebase/non-blocking-updates';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Trash } from 'lucide-react';
+
+const profileSchema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  title: z.string().min(1, 'Title is required'),
+  tagline: z.string().min(1, 'Tagline is required'),
+  profilePicture: z.string().url('Must be a valid URL'),
+  bio: z.string().min(1, 'Bio is required'),
+  email: z.string().email(),
+  phone: z.string(),
+  instagram: z.string(),
+  linkedin: z.string().url('Must be a valid URL'),
+  location: z.string(),
+});
+
+const educationSchema = z.object({
+  id: z.string().optional(),
+  institution: z.string().min(1, 'Institution is required'),
+  degree: z.string().min(1, 'Degree is required'),
+  major: z.string().min(1, 'Major is required'),
+  graduationYear: z.coerce.number(),
+  description: z.string().optional(),
+});
+
+const skillSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1, 'Skill name is required'),
+  level: z.coerce.number().min(0).max(100),
+});
+
+const serviceSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1, 'Service name is required'),
+  description: z.string().min(1, 'Description is required'),
+  icon: z.string().optional(),
+});
+
+const projectSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().min(1, 'Project title is required'),
+  description: z.string().min(1, 'Description is required'),
+  image: z.string().url('Must be a valid URL'),
+  liveDemoUrl: z.string().url('Must be a valid URL').optional(),
+});
+
+const formSchema = z.object({
+  profile: profileSchema,
+  education: z.array(educationSchema),
+  skills: z.array(skillSchema),
+  services: z.array(serviceSchema),
+  projects: z.array(projectSchema),
+});
+
+type FormData = z.infer<typeof formSchema>;
 
 export default function AdminDashboard() {
+  const firestore = useFirestore();
+  const { user } = useUser();
+  const userId = 'tejaswini_choudhury'; // Hardcoded for this specific portfolio
+
+  const userProfileRef = useMemoFirebase(
+    () => (firestore ? doc(firestore, `users/${userId}`) : null),
+    [firestore, userId]
+  );
+  const educationColRef = useMemoFirebase(
+    () => (firestore ? collection(firestore, `users/${userId}/education`) : null),
+    [firestore, userId]
+  );
+  const skillsColRef = useMemoFirebase(
+    () => (firestore ? collection(firestore, `users/${userId}/skills`) : null),
+    [firestore, userId]
+  );
+  const servicesColRef = useMemoFirebase(
+    () => (firestore ? collection(firestore, `users/${userId}/services`) : null),
+    [firestore, userId]
+  );
+  const projectsColRef = useMemoFirebase(
+    () => (firestore ? collection(firestore, `users/${userId}/projects`) : null),
+    [firestore, userId]
+  );
+
+  const { data: profileData, isLoading: isProfileLoading } = useDoc(userProfileRef);
+  const { data: educationData, isLoading: isEducationLoading } = useCollection(educationColRef);
+  const { data: skillsData, isLoading: isSkillsLoading } = useCollection(skillsColRef);
+  const { data: servicesData, isLoading: isServicesLoading } = useCollection(servicesColRef);
+  const { data: projectsData, isLoading: isProjectsLoading } = useCollection(projectsColRef);
+
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    values: {
+      profile: profileData || { name: '', title: '', tagline: '', profilePicture: '', bio: '', email: '', phone: '', instagram: '', linkedin: '', location: '' },
+      education: educationData || [],
+      skills: skillsData || [],
+      services: servicesData || [],
+      projects: projectsData || [],
+    },
+    resetOptions: {
+      keepDirtyValues: true,
+    },
+  });
+
+  const { fields: educationFields, append: appendEducation, remove: removeEducation } = useFieldArray({ control: form.control, name: "education" });
+  const { fields: skillsFields, append: appendSkill, remove: removeSkill } = useFieldArray({ control: form.control, name: "skills" });
+  const { fields: servicesFields, append: appendService, remove: removeService } = useFieldArray({ control: form.control, name: "services" });
+  const { fields: projectsFields, append: appendProject, remove: removeProject } = useFieldArray({ control: form.control, name: "projects" });
+
+  const onSubmit: SubmitHandler<FormData> = (data) => {
+    if (!firestore || !user) return;
+
+    // Update profile
+    setDocumentNonBlocking(doc(firestore, `users/${userId}`), { ...data.profile, id: userId }, { merge: true });
+
+    // Update subcollections
+    data.education.forEach(item => {
+      const ref = item.id ? doc(firestore, `users/${userId}/education`, item.id) : doc(collection(firestore, `users/${userId}/education`));
+      setDocumentNonBlocking(ref, { ...item, userProfileId: userId, id: ref.id }, { merge: true });
+    });
+    data.skills.forEach(item => {
+      const ref = item.id ? doc(firestore, `users/${userId}/skills`, item.id) : doc(collection(firestore, `users/${userId}/skills`));
+      setDocumentNonBlocking(ref, { ...item, userProfileId: userId, id: ref.id }, { merge: true });
+    });
+    data.services.forEach(item => {
+      const ref = item.id ? doc(firestore, `users/${userId}/services`, item.id) : doc(collection(firestore, `users/${userId}/services`));
+      setDocumentNonBlocking(ref, { ...item, userProfileId: userId, id: ref.id }, { merge: true });
+    });
+    data.projects.forEach(item => {
+      const ref = item.id ? doc(firestore, `users/${userId}/projects`, item.id) : doc(collection(firestore, `users/${userId}/projects`));
+      setDocumentNonBlocking(ref, { ...item, userProfileId: userId, id: ref.id }, { merge: true });
+    });
+
+    alert('Portfolio updated successfully!');
+  };
+  
+  const handleRemove = (removeFn: (index: number) => void, fields: {id?: string}[], index: number) => {
+    const item = fields[index];
+    if (item.id && firestore) {
+        const collectionName = (removeFn.toString().includes('Education') ? 'education' : 
+                               removeFn.toString().includes('Skill') ? 'skills' : 
+                               removeFn.toString().includes('Service') ? 'services' : 'projects');
+        const docRef = doc(firestore, `users/${userId}/${collectionName}`, item.id);
+        deleteDocumentNonBlocking(docRef);
+    }
+    removeFn(index);
+  }
+
+
+  if (isProfileLoading || isEducationLoading || isSkillsLoading || isServicesLoading || isProjectsLoading) {
+    return <div>Loading...</div>;
+  }
+
   return (
     <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-      <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total Revenue
-            </CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">$45,231.89</div>
-            <p className="text-xs text-muted-foreground">
-              +20.1% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Subscriptions</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+2350</div>
-            <p className="text-xs text-muted-foreground">
-              +180.1% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Sales</CardTitle>
-            <CreditCard className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+12,234</div>
-            <p className="text-xs text-muted-foreground">
-              +19% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Now</CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+573</div>
-            <p className="text-xs text-muted-foreground">
-              +201 since last hour
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-      <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
-          <CardHeader className="flex flex-row items-center">
-            <div className="grid gap-2">
-              <CardTitle>Transactions</CardTitle>
-              <CardDescription>
-                Recent transactions from your store.
-              </CardDescription>
-            </div>
-            <Button asChild size="sm" className="ml-auto gap-1">
-              <Link href="#">
-                View All
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Customer</TableHead>
-                  <TableHead className="hidden xl:table-column">Type</TableHead>
-                  <TableHead className="hidden xl:table-column">
-                    Status
-                  </TableHead>
-                  <TableHead className="hidden xl:table-column">Date</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell>
-                    <div className="font-medium">Liam Johnson</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      liam@example.com
-                    </div>
-                  </TableCell>
-                  <TableCell className="hidden xl:table-column">Sale</TableCell>
-                  <TableCell className="hidden xl:table-column">
-                    <Badge className="text-xs" variant="outline">
-                      Approved
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell lg:hidden xl:table-column">
-                    2023-06-23
-                  </TableCell>
-                  <TableCell className="text-right">$250.00</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>
-                    <div className="font-medium">Olivia Smith</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      olivia@example.com
-                    </div>
-                  </TableCell>
-                  <TableCell className="hidden xl:table-column">
-                    Refund
-                  </TableCell>
-                  <TableCell className="hidden xl:table-column">
-                    {' '}
-                    <Badge className="text-xs" variant="outline">
-                      Declined
-                    </Badge>
-                  </TableCell>
+      <h1 className="text-2xl font-bold">Edit Portfolio</h1>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          
+          <Card>
+            <CardHeader><CardTitle>User Profile</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <FormField control={form.control} name="profile.name" render={({ field }) => (<FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.title" render={({ field }) => (<FormItem><FormLabel>Title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.tagline" render={({ field }) => (<FormItem><FormLabel>Tagline</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.profilePicture" render={({ field }) => (<FormItem><FormLabel>Profile Picture URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.bio" render={({ field }) => (<FormItem><FormLabel>Bio</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.email" render={({ field }) => (<FormItem><FormLabel>Email</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.phone" render={({ field }) => (<FormItem><FormLabel>Phone</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.instagram" render={({ field }) => (<FormItem><FormLabel>Instagram</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.linkedin" render={({ field }) => (<FormItem><FormLabel>LinkedIn URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.location" render={({ field }) => (<FormItem><FormLabel>Location</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+            </CardContent>
+          </Card>
 
-                  <TableCell className="hidden md:hidden lg:hidden xl:table-column">
-                    2023-06-24
-                  </TableCell>
-                  <TableCell className="text-right">$150.00</TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Recent Sales</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-8">
-            <div className="flex items-center gap-4">
-              <Avatar className="hidden h-9 w-9 sm:flex">
-                <AvatarImage src="/avatars/01.png" alt="Avatar" />
-                <AvatarFallback>OM</AvatarFallback>
-              </Avatar>
-              <div className="grid gap-1">
-                <p className="text-sm font-medium leading-none">
-                  Olivia Martin
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  olivia.martin@email.com
-                </p>
-              </div>
-              <div className="ml-auto font-medium">+$1,999.00</div>
-            </div>
-            <div className="flex items-center gap-4">
-              <Avatar className="hidden h-9 w-9 sm:flex">
-                <AvatarImage src="/avatars/02.png" alt="Avatar" />
-                <AvatarFallback>JL</AvatarFallback>
-              </Avatar>
-              <div className="grid gap-1">
-                <p className="text-sm font-medium leading-none">Jackson Lee</p>
-                <p className="text-sm text-muted-foreground">
-                  jackson.lee@email.com
-                </p>
-              </div>
-              <div className="ml-auto font-medium">+$39.00</div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+          <Card>
+            <CardHeader><CardTitle>Education</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              {educationFields.map((field, index) => (
+                <div key={field.id} className="space-y-2 p-4 border rounded-md relative">
+                  <FormField control={form.control} name={`education.${index}.institution`} render={({ field }) => (<FormItem><FormLabel>Institution</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`education.${index}.degree`} render={({ field }) => (<FormItem><FormLabel>Degree</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`education.${index}.major`} render={({ field }) => (<FormItem><FormLabel>Major</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`education.${index}.graduationYear`} render={({ field }) => (<FormItem><FormLabel>Graduation Year</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`education.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove(removeEducation, educationFields, index)}><Trash /></Button>
+                </div>
+              ))}
+              <Button type="button" onClick={() => appendEducation({ institution: '', degree: '', major: '', graduationYear: new Date().getFullYear(), description: '' })}>Add Education</Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle>Skills</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              {skillsFields.map((field, index) => (
+                <div key={field.id} className="space-y-2 p-4 border rounded-md relative">
+                  <FormField control={form.control} name={`skills.${index}.name`} render={({ field }) => (<FormItem><FormLabel>Skill Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`skills.${index}.level`} render={({ field }) => (<FormItem><FormLabel>Proficiency Level (0-100)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove(removeSkill, skillsFields, index)}><Trash /></Button>
+                </div>
+              ))}
+              <Button type="button" onClick={() => appendSkill({ name: '', level: 80 })}>Add Skill</Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle>Services</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              {servicesFields.map((field, index) => (
+                <div key={field.id} className="space-y-2 p-4 border rounded-md relative">
+                  <FormField control={form.control} name={`services.${index}.name`} render={({ field }) => (<FormItem><FormLabel>Service Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`services.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove(removeService, servicesFields, index)}><Trash /></Button>
+                </div>
+              ))}
+              <Button type="button" onClick={() => appendService({ name: '', description: '' })}>Add Service</Button>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader><CardTitle>Projects</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              {projectsFields.map((field, index) => (
+                <div key={field.id} className="space-y-2 p-4 border rounded-md relative">
+                  <FormField control={form.control} name={`projects.${index}.title`} render={({ field }) => (<FormItem><FormLabel>Project Title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`projects.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`projects.${index}.image`} render={({ field }) => (<FormItem><FormLabel>Image URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`projects.${index}.liveDemoUrl`} render={({ field }) => (<FormItem><FormLabel>Live Demo URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove(removeProject, projectsFields, index)}><Trash /></Button>
+                </div>
+              ))}
+              <Button type="button" onClick={() => appendProject({ title: '', description: '', image: '' })}>Add Project</Button>
+            </CardContent>
+          </Card>
+
+
+          <Button type="submit">Save Changes</Button>
+        </form>
+      </Form>
     </main>
   );
 }

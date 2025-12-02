@@ -1,39 +1,53 @@
-import { Mail, Phone, MapPin, Instagram, Linkedin } from 'lucide-react';
+'use client';
+import { Mail, Phone, MapPin, Instagram, Linkedin, Loader } from 'lucide-react';
 import { ContactForm } from './contact-form';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
-const contactDetails = [
-  {
-    icon: <Mail className="h-6 w-6 text-primary" />,
-    label: 'Email',
-    value: 'choudhurytejaswini28@gmail.com',
-    href: 'mailto:choudhurytejaswini28@gmail.com',
-  },
-  {
-    icon: <Phone className="h-6 w-6 text-primary" />,
-    label: 'Phone',
-    value: '7205376243',
-    href: 'tel:7205376243',
-  },
-  {
-    icon: <Instagram className="h-6 w-6 text-primary" />,
-    label: 'Instagram',
-    value: '@mr_raghab_786',
-    href: 'https://www.instagram.com/mr_raghab_786',
-  },
-  {
-    icon: <Linkedin className="h-6 w-6 text-primary" />,
-    label: 'LinkedIn',
-    value: 'raghab-barik',
-    href: 'https://www.linkedin.com/in/raghab-barik-raghab-barik-b44692337',
-  },
-  {
-    icon: <MapPin className="h-6 w-6 text-primary" />,
-    label: 'Location',
-    value: 'Chandaka, Bhubaneswar',
-  },
-];
 
 export default function ContactSection() {
+    const firestore = useFirestore();
+    const userId = 'tejaswini_choudhury';
+  
+    const userProfileRef = useMemoFirebase(
+      () => (firestore ? doc(firestore, `users/${userId}`) : null),
+      [firestore, userId]
+    );
+  
+    const { data: profile, isLoading } = useDoc(userProfileRef);
+
+    const contactDetails = profile ? [
+        {
+          icon: <Mail className="h-6 w-6 text-primary" />,
+          label: 'Email',
+          value: profile.email,
+          href: `mailto:${profile.email}`,
+        },
+        {
+          icon: <Phone className="h-6 w-6 text-primary" />,
+          label: 'Phone',
+          value: profile.phone,
+          href: `tel:${profile.phone}`,
+        },
+        {
+          icon: <Instagram className="h-6 w-6 text-primary" />,
+          label: 'Instagram',
+          value: profile.instagram,
+          href: `https://www.instagram.com/${profile.instagram.replace('@','')}`,
+        },
+        {
+          icon: <Linkedin className="h-6 w-6 text-primary" />,
+          label: 'LinkedIn',
+          value: profile.linkedin.split('/').filter(Boolean).pop(), // extract username
+          href: profile.linkedin,
+        },
+        {
+          icon: <MapPin className="h-6 w-6 text-primary" />,
+          label: 'Location',
+          value: profile.location,
+        },
+      ] : [];
+
   return (
     <section id="contact" className="relative w-full overflow-hidden bg-background py-24 sm:py-32">
       <div 
@@ -54,7 +68,12 @@ export default function ContactSection() {
         </div>
 
         <div className="mx-auto mt-16 grid max-w-lg grid-cols-1 gap-x-8 gap-y-16 lg:max-w-none lg:grid-cols-2">
-          <div className="flex flex-col gap-y-8">
+          {isLoading ? (
+            <div className="flex justify-center items-center">
+                <Loader className="h-10 w-10 animate-spin text-primary" />
+            </div>
+          ) : (
+            <div className="flex flex-col gap-y-8">
             {contactDetails.map((detail) => (
               <div key={detail.label} className="flex gap-x-4">
                 <div className="flex h-12 w-12 flex-none items-center justify-center rounded-lg bg-primary/10">
@@ -75,6 +94,7 @@ export default function ContactSection() {
               </div>
             ))}
           </div>
+          )}
 
           <div className="rounded-xl bg-card p-8 shadow-lg shadow-primary/5">
             <ContactForm />

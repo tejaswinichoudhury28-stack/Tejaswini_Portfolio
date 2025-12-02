@@ -1,8 +1,30 @@
+'use client';
 import Image from 'next/image';
+import { useDoc, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc, collection, orderBy, query } from 'firebase/firestore';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
+
 export default function AboutSection() {
+  const firestore = useFirestore();
+  const userId = 'tejaswini_choudhury';
   const aboutImage = PlaceHolderImages.find(img => img.id === 'about-image');
+
+  const userProfileRef = useMemoFirebase(
+    () => (firestore ? doc(firestore, `users/${userId}`) : null),
+    [firestore, userId]
+  );
+  const educationColRef = useMemoFirebase(
+    () => (firestore ? query(collection(firestore, `users/${userId}/education`), orderBy('graduationYear', 'desc')) : null),
+    [firestore, userId]
+  );
+
+  const { data: profile, isLoading: isProfileLoading } = useDoc(userProfileRef);
+  const { data: education, isLoading: isEducationLoading } = useCollection(educationColRef);
+
+  if (isProfileLoading || isEducationLoading) {
+    return <section id="about" className="w-full bg-background py-24 sm:py-32 flex items-center justify-center"><p>Loading...</p></section>;
+  }
 
   return (
     <section id="about" className="w-full bg-background py-24 sm:py-32">
@@ -20,25 +42,22 @@ export default function AboutSection() {
             <div className="lg:max-w-lg">
               <h3 className="text-2xl font-bold tracking-tight text-primary">My Story</h3>
               <p className="mt-6 text-lg leading-8 text-foreground/80">
-                I am Tejaswini Choudhury from Jagatsinghpur. I am pursuing my Btech in CSE to know more about this field. I am just learning the programming languages (c, python), HTML and CSS. I am very curious to learn different things.
+                {profile?.bio}
               </p>
-              <div className="mt-12">
-                <h3 className="text-2xl font-bold tracking-tight text-primary">Education</h3>
-                <dl className="mt-6 space-y-4 text-base leading-7 text-foreground/80">
-                  <div className="relative">
-                    <dt className="font-semibold text-foreground">B.Tech in CSE</dt>
-                    <dd>Nalanda Institute of Technology, Bhubaneswar</dd>
-                  </div>
-                  <div className="relative">
-                    <dt className="font-semibold text-foreground">12th (PCM, CS)</dt>
-                    <dd>SVM Higher Secondary School - 84.83%</dd>
-                  </div>
-                  <div className="relative">
-                    <dt className="font-semibold text-foreground">10th</dt>
-                    <dd>Kanakeswar High School, Kanpur - 85.5%</dd>
-                  </div>
-                </dl>
-              </div>
+              {education && education.length > 0 && (
+                <div className="mt-12">
+                  <h3 className="text-2xl font-bold tracking-tight text-primary">Education</h3>
+                  <dl className="mt-6 space-y-4 text-base leading-7 text-foreground/80">
+                    {education.map((edu) => (
+                      <div key={edu.id} className="relative">
+                        <dt className="font-semibold text-foreground">{edu.degree} in {edu.major}</dt>
+                        <dd>{edu.institution} - {edu.graduationYear}</dd>
+                         {edu.description && <dd className="mt-1 text-sm text-foreground/70">{edu.description}</dd>}
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
             </div>
           </div>
           {aboutImage && (

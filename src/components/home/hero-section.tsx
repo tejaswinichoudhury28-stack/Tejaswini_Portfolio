@@ -1,10 +1,23 @@
-import Image from 'next/image';
+'use client';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 export default function HeroSection() {
-  const profileImage = PlaceHolderImages.find(img => img.id === 'profile-picture');
+  const firestore = useFirestore();
+  const userId = 'tejaswini_choudhury';
+
+  const userProfileRef = useMemoFirebase(
+    () => (firestore ? doc(firestore, `users/${userId}`) : null),
+    [firestore, userId]
+  );
+
+  const { data: profile, isLoading } = useDoc(userProfileRef);
+
+  if (isLoading) {
+    return <section id="home" className="relative w-full overflow-hidden py-24 sm:py-32 md:py-40 flex items-center justify-center"><p>Loading...</p></section>;
+  }
 
   return (
     <section id="home" className="relative w-full overflow-hidden py-24 sm:py-32 md:py-40">
@@ -20,17 +33,17 @@ export default function HeroSection() {
 
       <div className="container relative z-10 flex flex-col items-center text-center">
         <Avatar className="h-32 w-32 border-4 border-primary/50 shadow-lg">
-          {profileImage && (
-            <AvatarImage src={profileImage.imageUrl} alt={profileImage.description} data-ai-hint={profileImage.imageHint} />
+          {profile?.profilePicture && (
+            <AvatarImage src={profile.profilePicture} alt={profile.name} />
           )}
-          <AvatarFallback>TC</AvatarFallback>
+          <AvatarFallback>{profile?.name?.charAt(0) || 'T'}</AvatarFallback>
         </Avatar>
         <h1 className="mt-6 font-headline text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
-          Tejaswini Choudhury
+          {profile?.name}
         </h1>
-        <p className="mt-2 text-xl text-primary">Template Designer</p>
+        <p className="mt-2 text-xl text-primary">{profile?.title}</p>
         <p className="mt-6 max-w-2xl text-lg leading-8 text-foreground/80">
-          Crafting modern digital experiences with clean design and powerful functionality.
+          {profile?.tagline}
         </p>
         <div className="mt-10 flex items-center justify-center gap-x-6">
           <Button asChild size="lg" className="shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow">

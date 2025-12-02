@@ -1,30 +1,27 @@
+'use client';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Palette, LayoutTemplate, CodeXml, Clapperboard } from 'lucide-react';
+import { Palette, LayoutTemplate, CodeXml, Clapperboard, Star, Loader } from 'lucide-react';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
-const services = [
-  {
-    title: 'UI/UX Design',
-    description: 'Wireframing, prototyping, and user-centric design to create intuitive and engaging digital experiences.',
-    icon: <Palette className="h-8 w-8 text-accent" />,
-  },
-  {
-    title: 'Web Design',
-    description: 'Responsive and modern website layouts that are visually stunning and highly functional across all devices.',
-    icon: <LayoutTemplate className="h-8 w-8 text-accent" />,
-  },
-  {
-    title: 'Full-Stack Development',
-    description: 'Complete frontend and backend development solutions, building robust and scalable web applications.',
-    icon: <CodeXml className="h-8 w-8 text-accent" />,
-  },
-  {
-    title: 'Template Design',
-    description: 'Custom templates for photos, videos, and web use, designed to be beautiful and easy to use.',
-    icon: <Clapperboard className="h-8 w-8 text-accent" />,
-  },
-];
+const serviceIconMap: { [key: string]: React.ReactNode } = {
+  'UI/UX Design': <Palette className="h-8 w-8 text-accent" />,
+  'Web Design': <LayoutTemplate className="h-8 w-8 text-accent" />,
+  'Full-Stack Development': <CodeXml className="h-8 w-8 text-accent" />,
+  'Template Design': <Clapperboard className="h-8 w-8 text-accent" />,
+};
 
 export default function ServicesSection() {
+    const firestore = useFirestore();
+    const userId = 'tejaswini_choudhury';
+  
+    const servicesColRef = useMemoFirebase(
+      () => (firestore ? collection(firestore, `users/${userId}/services`) : null),
+      [firestore, userId]
+    );
+    
+    const { data: services, isLoading } = useCollection(servicesColRef);
+
   return (
     <section id="services" className="w-full bg-background py-24 sm:py-32">
       <div className="container">
@@ -35,11 +32,16 @@ export default function ServicesSection() {
           </p>
         </div>
         <div className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-8 sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-4">
-          {services.map((service) => (
-            <Card key={service.title} className="transform-gpu bg-background/30 transition-all duration-300 hover:bg-card hover:shadow-2xl hover:shadow-primary/20">
+          {isLoading ? (
+             <div className="col-span-full flex justify-center items-center">
+              <Loader className="h-10 w-10 animate-spin text-primary" />
+            </div>
+          ) : (
+            services?.map((service) => (
+            <Card key={service.id} className="transform-gpu bg-background/30 transition-all duration-300 hover:bg-card hover:shadow-2xl hover:shadow-primary/20">
               <CardHeader>
                 <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-primary/10">
-                  {service.icon}
+                  {serviceIconMap[service.name] || <Star className="h-8 w-8 text-accent" />}
                 </div>
               </CardHeader>
               <CardContent className="flex flex-col gap-2">
@@ -47,7 +49,7 @@ export default function ServicesSection() {
                 <p className="text-foreground/80">{service.description}</p>
               </CardContent>
             </Card>
-          ))}
+          )))}
         </div>
       </div>
     </section>
