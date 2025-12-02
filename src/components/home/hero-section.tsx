@@ -35,13 +35,13 @@ export default function HeroSection() {
         <div className="flex justify-center md:justify-start">
             <div className="relative group">
                 <div className="absolute -inset-2 rounded-full bg-primary/50 blur-2xl opacity-75 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <div className="relative w-64 h-64 md:w-80 md:h-80">
+                <div className="relative w-80 h-80 md:w-96 md:h-96">
                     {profile?.profilePicture && (
                        <Image
                          src={profile.profilePicture}
                          alt={profile.name || 'Profile picture'}
-                         width={320}
-                         height={320}
+                         width={384}
+                         height={384}
                          className="object-cover w-full h-full"
                          style={{
                            clipPath: 'path("M232.5 59.5C198.5 25.5 102.5 -20.5 41.5 32C-19.5 84.5 13.5 204 41.5 241C69.5 278 191.5 298 232.5 264C273.5 230 266.5 93.5 232.5 59.5Z")'
