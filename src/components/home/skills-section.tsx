@@ -3,7 +3,7 @@ import { CodeXml, Palette, LayoutTemplate, Film, Star } from 'lucide-react';
 
 const skills = [
   {
-    name: 'Full-Stack Web Development',
+    name: 'C Language',
     icon: <CodeXml className="h-10 w-10 text-primary" />,
   },
   {
