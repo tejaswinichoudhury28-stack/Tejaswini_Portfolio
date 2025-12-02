@@ -174,24 +174,25 @@ export default function AdminDashboard() {
     });
   };
   
-  const handleRemove = (collectionName: CollectionName, removeFn: (index: number) => void, fields: {id?: string}[], index: number) => {
+  const handleRemove = (collectionName: CollectionName, removeFn: (index: number) => void, fields: ({id?: string})[], index: number) => {
     const item = fields[index];
     if (item.id && firestore) {
-        const docRef = doc(firestore, `users/${userId}/${collectionName}`, item.id);
-        deleteDocumentNonBlocking(docRef);
-        // The `useCollection` hook will trigger a re-render with the updated data,
-        // which will automatically update the form state via `form.values`.
-        // We only call removeFn for items that haven't been saved to Firestore yet.
-        toast({
-          title: "Item removed",
-          description: "The item has been removed from your portfolio."
-        })
+      const docRef = doc(firestore, `users/${userId}/${collectionName}`, item.id);
+      deleteDocumentNonBlocking(docRef);
+      // Even for persisted items, we must remove them from the react-hook-form array
+      // so the UI updates instantly. The useCollection hook will later sync with the
+      // correct state from Firestore, but this provides immediate user feedback.
+      removeFn(index);
+      toast({
+        title: "Item removed",
+        description: "The item has been removed from your portfolio."
+      });
     } else {
        // If there's no ID, it's a new item that only exists in the form state.
-       // It's safe to remove it directly.
+       // It's safe to remove it directly from the form array.
        removeFn(index);
     }
-  }
+  };
 
 
   if (isProfileLoading || isEducationLoading || isSkillsLoading || isServicesLoading || isProjectsLoading) {
@@ -350,5 +351,3 @@ export default function AdminDashboard() {
     </main>
   );
 }
-
-    
