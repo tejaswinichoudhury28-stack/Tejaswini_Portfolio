@@ -174,23 +174,22 @@ export default function AdminDashboard() {
     });
   };
   
-  const handleRemove = (collectionName: CollectionName, removeFn: (index: number) => void, fields: ({id?: string})[], index: number) => {
+ const handleRemove = (collectionName: CollectionName, removeFn: (index: number) => void, fields: ({id?: string})[], index: number) => {
     const item = fields[index];
-    // First, remove the item from the react-hook-form array.
-    // This provides immediate UI feedback.
-    removeFn(index);
 
     // If the item has an ID, it exists in Firestore, so we delete it.
-    // If it doesn't have an ID, it was a new, unsaved item, and removing
-    // it from the form state is all that's needed.
     if (item.id && firestore) {
       const docRef = doc(firestore, `users/${userId}/${collectionName}`, item.id);
       deleteDocumentNonBlocking(docRef);
+       // Also remove it from the RHF array to update the UI instantly
+      removeFn(index);
       toast({
         title: "Item removed",
         description: "The item has been permanently removed from your portfolio."
       });
     } else {
+       // If it has no ID, it's a new, unsaved item. Just remove from UI.
+       removeFn(index);
        toast({
         title: "Item removed",
         description: "The unsaved item has been removed."

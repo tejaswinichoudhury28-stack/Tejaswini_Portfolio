@@ -63,7 +63,7 @@ export default function CertificatesSection() {
               <Loader className="h-10 w-10 animate-spin text-primary" />
             </div>
           ) : (
-            services?.map((service) => (
+            services?.filter(service => service.name).map((service) => (
               <CertificateCard key={service.id} service={service} />
           )))}
         </div>
