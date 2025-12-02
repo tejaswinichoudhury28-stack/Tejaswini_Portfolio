@@ -178,18 +178,17 @@ export default function AdminDashboard() {
     const item = fields[index];
     if (item.id && firestore) {
         const docRef = doc(firestore, `users/${userId}/${collectionName}`, item.id);
-        // This immediately removes the item from the UI form state.
-        removeFn(index);
-        // Then, it sends the delete command to Firestore.
-        // This optimistic update makes the UI feel faster.
         deleteDocumentNonBlocking(docRef);
+        // The `useCollection` hook will trigger a re-render with the updated data,
+        // which will automatically update the form state via `form.values`.
+        // We only call removeFn for items that haven't been saved to Firestore yet.
         toast({
           title: "Item removed",
           description: "The item has been removed from your portfolio."
         })
-
     } else {
        // If there's no ID, it's a new item that only exists in the form state.
+       // It's safe to remove it directly.
        removeFn(index);
     }
   }
