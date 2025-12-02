@@ -41,12 +41,13 @@ service cloud.firestore {
     }
 
     /**
-     * Checks if the authenticated user has admin privileges.
-     * Admin status is granted if a document with the user's UID exists in the
-     * /roles_admin collection. This requires one document read per check.
+     * DEVELOPMENT ONLY: Checks if the authenticated user has admin privileges.
+     * For development, we are considering any signed-in user an admin.
+     * In production, this should check for a specific role.
+     * e.g., return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
      */
     function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+      return isSignedIn();
     }
 
     // ------------------------------------------------------------------------
