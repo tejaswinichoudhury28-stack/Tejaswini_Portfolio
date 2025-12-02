@@ -1,0 +1,135 @@
+rules_version = '2';
+
+/**
+ * @description
+ * This ruleset implements a Role-Based Access Control (RBAC) model for a
+ * personal portfolio website. The core philosophy is to make all portfolio
+ * content publicly readable while strictly limiting all write operations
+ * (create, update, delete) to designated administrators.
+ *
+ * @Data_Structure
+ * The data is organized under a main `/users/{userId}` collection which stores
+ * the primary user profile. All related portfolio items (education, skills,
+ * services, projects) are stored in subcollections under this main user
+ * document. Administrator status is managed in a separate, client-inaccessible
+ * `/roles_admin` collection.
+ *
+ * @Key_Security_Decisions
+ * - Public Read Access: All portfolio data under `/users` is publicly readable
+ *   to allow the website to display content to any visitor.
+ * - Admin-Only Writes: All modifications to portfolio data are restricted to
+ *   users whose UID exists in the `/roles_admin` collection.
+ * - Locked Admin Collection: The `/roles_admin` collection is not readable or
+ *   writable from the client to prevent privilege escalation. It must be
+ *   managed using the Firebase Admin SDK on a trusted server environment.
+ * - Relational Integrity: On creation, rules ensure that documents in user
+ *   subcollections contain a `userProfileId` that correctly points back to the
+ *   parent user document, and this link is immutable.
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user has admin privileges.
+     * Admin status is granted if a document with the user's UID exists in the
+     * /roles_admin collection. This requires one document read per check.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    // ------------------------------------------------------------------------
+    // User Profile & Portfolio Data Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description
+     * Manages access to user profiles. Profiles are public to read, but only
+     * admins can create, update, or delete them.
+     * @path
+     * /users/{userId}
+     * @allow
+     * Any visitor (anonymous or signed-in) can read a user profile.
+     * `(get)`: A public user requests `/users/tejaswini_choudhury`.
+     * `(create)`: An admin creates a new user profile document.
+     * @deny
+     * A non-admin user attempts to modify a profile.
+     * `(update)`: A regular user `auth.uid = 'user123'` tries to update `/users/tejaswini_choudhury`.
+     * @principle
+     * Public read access for website content, with writes restricted by role (Admin).
+     */
+    match /users/{userId} {
+      allow get, list: if true;
+
+      allow create: if isAdmin()
+                    && request.resource.data.id == userId;
+      allow update: if isAdmin() && resource != null
+                    && request.resource.data.id == resource.data.id;
+      allow delete: if isAdmin() && resource != null;
+
+      /**
+       * @description
+       * Manages all portfolio subcollections (education, skills, services, projects).
+       * These documents follow the parent's logic: public read, admin-only writes.
+       * @path
+       * /users/{userId}/{subcollection}/{docId}
+       * @allow
+       * Any visitor can read project, skill, etc. documents.
+       * `(get)`: A public user requests `/users/user123/projects/projectABC`.
+       * `(create)`: An admin creates a new skill document under a user's profile.
+       * @deny
+       * A non-admin user attempts to add a project to a portfolio.
+       * `(create)`: A regular user `auth.uid = 'user123'` tries to create `/users/user123/projects/newProject`.
+       * @principle
+       * Enforces hierarchical security and maintains relational integrity via the `userProfileId` field.
+       */
+      match /{subcollection}/{docId} {
+        allow get, list: if true;
+
+        allow create: if isAdmin()
+                      && request.resource.data.userProfileId == userId;
+        allow update: if isAdmin() && resource != null
+                      && request.resource.data.userProfileId == resource.data.userProfileId;
+        allow delete: if isAdmin() && resource != null;
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // Administrative Roles
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description
+     * Manages the list of administrators. This collection is locked from all
+     * client-side access to prevent users from granting themselves admin rights.
+     * It must ONLY be managed via the Firebase Admin SDK.
+     * @path
+     * /roles_admin/{userId}
+     * @allow
+     * No operations are permitted from the client.
+     * @deny
+     * Any client-side request to read or write to this collection.
+     * `(get)`: A user `auth.uid = 'user123'` tries to read `/roles_admin/user123`.
+     * @principle
+     * Deny-by-default for sensitive data. Prevents client-side privilege escalation.
+     */
+    match /roles_admin/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

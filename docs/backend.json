@@ -1,0 +1,345 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents the profile of Tejaswini Choudhury, including personal details and contact information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The full name of the user."
+        },
+        "title": {
+          "type": "string",
+          "description": "The job title or profession of the user (e.g., Template Designer)."
+        },
+        "tagline": {
+          "type": "string",
+          "description": "A short, engaging tagline representing the user's work."
+        },
+        "profilePicture": {
+          "type": "string",
+          "description": "URI to the user's profile picture.",
+          "format": "uri"
+        },
+        "bio": {
+          "type": "string",
+          "description": "A brief biography of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The user's phone number."
+        },
+        "instagram": {
+          "type": "string",
+          "description": "The user's Instagram username or profile URL."
+        },
+        "linkedin": {
+          "type": "string",
+          "description": "The user's LinkedIn profile URL.",
+          "format": "uri"
+        },
+        "location": {
+          "type": "string",
+          "description": "The user's location (e.g., city, state)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "title",
+        "tagline",
+        "bio",
+        "email",
+        "phone",
+        "instagram",
+        "linkedin",
+        "location"
+      ]
+    },
+    "Education": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Education",
+      "type": "object",
+      "description": "Represents the educational background of Tejaswini Choudhury.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Education entity."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Education)"
+        },
+        "institution": {
+          "type": "string",
+          "description": "The name of the educational institution."
+        },
+        "degree": {
+          "type": "string",
+          "description": "The degree or diploma earned."
+        },
+        "major": {
+          "type": "string",
+          "description": "The major or field of study."
+        },
+        "graduationYear": {
+          "type": "number",
+          "description": "The year of graduation.",
+          "format": "number"
+        },
+        "description": {
+          "type": "string",
+          "description": "Additional details or description about education"
+        }
+      },
+      "required": [
+        "id",
+        "userProfileId",
+        "institution",
+        "degree",
+        "major",
+        "graduationYear"
+      ]
+    },
+    "Skill": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Skill",
+      "type": "object",
+      "description": "Represents a skill that Tejaswini Choudhury possesses.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Skill entity."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Skill)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the skill (e.g., UI/UX Design)."
+        },
+        "level": {
+          "type": "number",
+          "description": "The proficiency level of the skill (e.g., on a scale of 1-100)."
+        }
+      },
+      "required": [
+        "id",
+        "userProfileId",
+        "name",
+        "level"
+      ]
+    },
+    "Service": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Service",
+      "type": "object",
+      "description": "Represents a service that Tejaswini Choudhury offers.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Service entity."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Service)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the service (e.g., Web Design)."
+        },
+        "description": {
+          "type": "string",
+          "description": "A short description of the service."
+        },
+        "icon": {
+          "type": "string",
+          "description": "URI to an icon representing the service.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "userProfileId",
+        "name",
+        "description"
+      ]
+    },
+    "Project": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Project",
+      "type": "object",
+      "description": "Represents a project in Tejaswini Choudhury's portfolio.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Project entity."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Project)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the project (e.g., Wonderlight Adventure Website)."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the project, including features and technologies used."
+        },
+        "image": {
+          "type": "string",
+          "description": "URI to an image or screenshot of the project.",
+          "format": "uri"
+        },
+        "liveDemoUrl": {
+          "type": "string",
+          "description": "URL to the live demo or deployed project (if available).",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "userProfileId",
+        "title",
+        "description",
+        "image"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores the UserProfile information. This top-level document acts as the root for all user-specific data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/education/{educationId}",
+        "definition": {
+          "entityName": "Education",
+          "schema": {
+            "$ref": "#/backend/entities/Education"
+          },
+          "description": "Stores the education details for a user. The 'userId' parameter ensures data is scoped to the specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "educationId",
+              "description": "The unique identifier for the education entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/skills/{skillId}",
+        "definition": {
+          "entityName": "Skill",
+          "schema": {
+            "$ref": "#/backend/entities/Skill"
+          },
+          "description": "Stores the skill details for a user. The 'userId' parameter ensures data is scoped to the specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "skillId",
+              "description": "The unique identifier for the skill entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/services/{serviceId}",
+        "definition": {
+          "entityName": "Service",
+          "schema": {
+            "$ref": "#/backend/entities/Service"
+          },
+          "description": "Stores the service details offered by a user. The 'userId' parameter ensures data is scoped to the specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "serviceId",
+              "description": "The unique identifier for the service entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/projects/{projectId}",
+        "definition": {
+          "entityName": "Project",
+          "schema": {
+            "$ref": "#/backend/entities/Project"
+          },
+          "description": "Stores the project details for a user. The 'userId' parameter ensures data is scoped to the specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "projectId",
+              "description": "The unique identifier for the project entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "admin",
+          "schema": {
+            "$ref": "#/backend/entities/admin"
+          },
+          "description": "Stores admin role. Existence implies admin rights.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who has admin rights."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to manage Tejaswini's portfolio data, ensuring clear separation of concerns, secure access, and scalability. It leverages path-based ownership for user-specific data. There is no collaborative data, so no membership maps are required. Since only admins should be able to update this information, we create a roles_admin document based on UID to control access.\n\n**Authorization Independence**: Path-based ownership `/users/{userId}/*` provides Authorization Independence because security rules can validate ownership based on the path without needing to `get()` data from other documents.\n\n**Segregation**: Each entity type (Education, Skill, Service, Project) is stored in its own collection under the user's document. This segregation allows applying specific security rules to each entity type, following the principle of homogeneous security posture.\n\n**QAPs**: The structure enables secure `list` operations by scoping all data to the user's document, ensuring that a user can only list data they own. Admin user can be authorized to list data from all user profiles."
+  }
+}
