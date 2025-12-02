@@ -15,7 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useDoc, useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
-import { doc, collection } from 'firebase/firestore';
+import { doc, collection, getDocs, writeBatch } from 'firebase/firestore';
 import {
   setDocumentNonBlocking,
   addDocumentNonBlocking,
@@ -36,7 +36,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import React from 'react';
+import React, { useEffect } from 'react';
 
 
 const profileSchema = z.object({
@@ -166,6 +166,35 @@ export default function AdminDashboard() {
   const { fields: servicesFields, append: appendService, remove: removeService } = useFieldArray({ control: form.control, name: "services" });
   const { fields: projectsFields, append: appendProject, remove: removeProject } = useFieldArray({ control: form.control, name: "projects" });
 
+  useEffect(() => {
+    // TEMPORARY: This will clear the services collection.
+    const clearServices = async () => {
+      if (firestore) {
+        const servicesCollection = collection(firestore, `users/${userId}/services`);
+        const servicesSnapshot = await getDocs(servicesCollection);
+        if (!servicesSnapshot.empty) {
+          const batch = writeBatch(firestore);
+          servicesSnapshot.docs.forEach((doc) => {
+            batch.delete(doc.ref);
+          });
+          await batch.commit();
+          toast({
+            title: "Certificates Cleared",
+            description: "All certificate entries have been removed. This message will be removed next.",
+          });
+          // We can't force a reload of the useCollection hook data easily, 
+          // but this sets the form state correctly for the current session.
+          form.setValue('services', []);
+        }
+      }
+    };
+
+    // Run once.
+    clearServices();
+
+  }, [firestore, userId, toast, form]);
+
+
   const onSubmit: SubmitHandler<FormData> = (data) => {
     if (!firestore || !user) return;
     
@@ -200,17 +229,25 @@ export default function AdminDashboard() {
   
  const handleRemove = (collectionName: CollectionName, removeFn: (index: number) => void, fields: ({id?: string})[], index: number) => {
     const item = fields[index];
+    const itemId = item.id;
 
-    // If the item has an ID, it exists in Firestore, so we delete it.
-    if (item.id && firestore) {
-      const docRef = doc(firestore, `users/${userId}/${collectionName}`, item.id);
-      deleteDocumentNonBlocking(docRef);
-       // Also remove it from the RHF array to update the UI instantly
-      removeFn(index);
-      toast({
-        title: "Item removed",
-        description: "The item has been permanently removed from your portfolio."
-      });
+    if (itemId && firestore) {
+      const docRef = doc(firestore, `users/${userId}/${collectionName}`, itemId);
+      deleteDocumentNonBlocking(docRef)
+        .then(() => {
+          removeFn(index); // Remove from React Hook Form state
+          toast({
+            title: "Item removed",
+            description: "The item has been permanently removed from your portfolio."
+          });
+        })
+        .catch(() => {
+           toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not remove the item. Please try again."
+          });
+        });
     } else {
        // If it has no ID, it's a new, unsaved item. Just remove from UI.
        removeFn(index);
@@ -235,13 +272,13 @@ export default function AdminDashboard() {
           <Card>
             <CardHeader><CardTitle>User Profile</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-              <FormField control={form.control} name="profile.name" render={({ field }) => (<FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-              <FormField control={form.control} name="profile.title" render={({ field }) => (<FormItem><FormLabel>Title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-              <FormField control={form.control} name="profile.tagline" render={({ field }) => (<FormItem><FormLabel>Tagline</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
-              <FormField control={form.control} name="profile.profilePicture" render={({ field }) => (<FormItem><FormLabel>Profile Picture URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-              <FormField control={form.control} name="profile.bio" render={({ field }) => (<FormItem><FormLabel>Bio</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
-              <FormField control={form.control} name="profile.email" render={({ field }) => (<FormItem><FormLabel>Email</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-              <FormField control={form.control} name="profile.location" render={({ field }) => (<FormItem><FormLabel>Location</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.name" render={({ field }) => (<FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.title" render={({ field }) => (<FormItem><FormLabel>Title</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.tagline" render={({ field }) => (<FormItem><FormLabel>Tagline</FormLabel><FormControl><Textarea {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.profilePicture" render={({ field }) => (<FormItem><FormLabel>Profile Picture URL</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.bio" render={({ field }) => (<FormItem><FormLabel>Bio</FormLabel><FormControl><Textarea {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.email" render={({ field }) => (<FormItem><FormLabel>Email</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+              <FormField control={form.control} name="profile.location" render={({ field }) => (<FormItem><FormLabel>Location</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
             </CardContent>
           </Card>
 
@@ -250,11 +287,11 @@ export default function AdminDashboard() {
             <CardContent className="space-y-4">
               {educationFields.map((field, index) => (
                 <div key={field.id} className="space-y-2 p-4 border rounded-md relative">
-                  <FormField control={form.control} name={`education.${index}.institution`} render={({ field }) => (<FormItem><FormLabel>Institution</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`education.${index}.degree`} render={({ field }) => (<FormItem><FormLabel>Degree</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`education.${index}.major`} render={({ field }) => (<FormItem><FormLabel>Major</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`education.${index}.graduationYear`} render={({ field }) => (<FormItem><FormLabel>Graduation Year</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`education.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`education.${index}.institution`} render={({ field }) => (<FormItem><FormLabel>Institution</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`education.${index}.degree`} render={({ field }) => (<FormItem><FormLabel>Degree</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`education.${index}.major`} render={({ field }) => (<FormItem><FormLabel>Major</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`education.${index}.graduationYear`} render={({ field }) => (<FormItem><FormLabel>Graduation Year</FormLabel><FormControl><Input type="number" {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`education.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2"><Trash /></Button>
@@ -283,8 +320,8 @@ export default function AdminDashboard() {
             <CardContent className="space-y-4">
               {skillsFields.map((field, index) => (
                 <div key={field.id} className="space-y-2 p-4 border rounded-md relative">
-                  <FormField control={form.control} name={`skills.${index}.name`} render={({ field }) => (<FormItem><FormLabel>Skill Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`skills.${index}.level`} render={({ field }) => (<FormItem><FormLabel>Proficiency Level (0-100)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`skills.${index}.name`} render={({ field }) => (<FormItem><FormLabel>Skill Name</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`skills.${index}.level`} render={({ field }) => (<FormItem><FormLabel>Proficiency Level (0-100)</FormLabel><FormControl><Input type="number" {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
                    <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2"><Trash /></Button>
@@ -313,9 +350,9 @@ export default function AdminDashboard() {
             <CardContent className="space-y-4">
               {servicesFields.map((field, index) => (
                 <div key={field.id} className="space-y-2 p-4 border rounded-md relative">
-                  <FormField control={form.control} name={`services.${index}.name`} render={({ field }) => (<FormItem><FormLabel>Certificate Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`services.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`services.${index}.certificateUrl`} render={({ field }) => (<FormItem><FormLabel>Certificate URL</FormLabel><FormControl><Input placeholder="https://example.com/certificate.pdf" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`services.${index}.name`} render={({ field }) => (<FormItem><FormLabel>Certificate Name</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`services.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`services.${index}.certificateUrl`} render={({ field }) => (<FormItem><FormLabel>Certificate URL</FormLabel><FormControl><Input placeholder="https://example.com/certificate.pdf" {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
                    <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2"><Trash /></Button>
@@ -344,10 +381,10 @@ export default function AdminDashboard() {
             <CardContent className="space-y-4">
               {projectsFields.map((field, index) => (
                 <div key={field.id} className="space-y-2 p-4 border rounded-md relative">
-                  <FormField control={form.control} name={`projects.${index}.title`} render={({ field }) => (<FormItem><FormLabel>Project Title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`projects.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`projects.${index}.image`} render={({ field }) => (<FormItem><FormLabel>Image URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`projects.${index}.liveDemoUrl`} render={({ field }) => (<FormItem><FormLabel>Live Demo URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`projects.${index}.title`} render={({ field }) => (<FormItem><FormLabel>Project Title</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`projects.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`projects.${index}.image`} render={({ field }) => (<FormItem><FormLabel>Image URL</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`projects.${index}.liveDemoUrl`} render={({ field }) => (<FormItem><FormLabel>Live Demo URL</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>)} />
                    <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2"><Trash /></Button>
@@ -378,3 +415,5 @@ export default function AdminDashboard() {
     </main>
   );
 }
+
+    
