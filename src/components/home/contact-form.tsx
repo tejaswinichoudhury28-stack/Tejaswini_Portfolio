@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import emailjs from "@emailjs/browser";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import React from "react";
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -31,6 +33,7 @@ const formSchema = z.object({
 
 export function ContactForm() {
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -42,12 +45,41 @@ export function ContactForm() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    toast({
-      title: "Message Sent!",
-      description: "Thanks for reaching out. I'll get back to you soon.",
-    });
-    form.reset();
+    setIsSubmitting(true);
+
+    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID!;
+    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID!;
+    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!;
+
+    const templateParams = {
+      from_name: values.name,
+      from_email: values.email,
+      to_name: 'Tejaswini Choudhury',
+      message: values.message,
+    };
+
+    emailjs.send(serviceId, templateId, templateParams, publicKey)
+      .then(
+        (response) => {
+          console.log('SUCCESS!', response.status, response.text);
+          toast({
+            title: "Message Sent!",
+            description: "Thanks for reaching out. I'll get back to you soon.",
+          });
+          form.reset();
+        },
+        (error) => {
+          console.log('FAILED...', error);
+          toast({
+            variant: "destructive",
+            title: "Uh oh! Something went wrong.",
+            description: "There was a problem sending your message. Please try again.",
+          });
+        },
+      )
+      .finally(() => {
+        setIsSubmitting(false);
+      });
   }
 
   return (
@@ -93,7 +125,9 @@ export function ContactForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow">Send Message</Button>
+        <Button type="submit" disabled={isSubmitting} className="w-full shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow">
+          {isSubmitting ? 'Sending...' : 'Send Message'}
+        </Button>
       </form>
     </Form>
   );
