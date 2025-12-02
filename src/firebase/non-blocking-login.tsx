@@ -45,7 +45,7 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
       console.error('Sign-in error:', error);
       let description = 'An unexpected error occurred during login.';
       if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
-        description = 'Invalid email or password. Please check your credentials and try again. If you are a new user, please sign up.';
+        description = 'Invalid email or password. Please check your credentials and try again.';
       }
       toast({
         variant: 'destructive',

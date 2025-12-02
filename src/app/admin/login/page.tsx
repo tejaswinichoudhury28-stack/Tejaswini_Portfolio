@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -13,7 +14,6 @@ import { Label } from '@/components/ui/label';
 import { useAuth, useUser } from '@/firebase';
 import {
   initiateEmailSignIn,
-  initiateEmailSignUp,
 } from '@/firebase/non-blocking-login';
 import { useRouter } from 'next/navigation';
 
@@ -34,10 +34,6 @@ export default function LoginForm() {
 
   const handleSignIn = () => {
     initiateEmailSignIn(auth, email, password);
-  };
-
-  const handleSignUp = () => {
-    initiateEmailSignUp(auth, email, password);
   };
   
   // While the user state is loading, you can optionally show a minimal loader or nothing.
@@ -83,8 +79,8 @@ export default function LoginForm() {
             <Button onClick={handleSignIn} className="w-full">
               Login
             </Button>
-            <Button onClick={handleSignUp} variant="outline" className="w-full">
-              Sign up
+            <Button variant="outline" className="w-full" asChild>
+              <Link href="/">Back to portfolio</Link>
             </Button>
           </div>
         </CardContent>
