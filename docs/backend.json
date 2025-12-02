@@ -152,6 +152,11 @@
           "type": "string",
           "description": "URI to an icon representing the service.",
           "format": "uri"
+        },
+        "certificateUrl": {
+          "type": "string",
+          "description": "URL to the certificate image.",
+          "format": "uri"
         }
       },
       "required": [

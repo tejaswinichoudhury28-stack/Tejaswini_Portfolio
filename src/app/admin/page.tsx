@@ -56,6 +56,7 @@ const serviceSchema = z.object({
   name: z.string().min(1, 'Service name is required'),
   description: z.string().min(1, 'Description is required'),
   icon: z.string().optional(),
+  certificateUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
 });
 
 const projectSchema = z.object({
@@ -234,10 +235,11 @@ export default function AdminDashboard() {
                 <div key={field.id} className="space-y-2 p-4 border rounded-md relative">
                   <FormField control={form.control} name={`services.${index}.name`} render={({ field }) => (<FormItem><FormLabel>Certificate Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`services.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`services.${index}.certificateUrl`} render={({ field }) => (<FormItem><FormLabel>Certificate URL</FormLabel><FormControl><Input placeholder="https://example.com/certificate.pdf" {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove('services', removeService, servicesFields, index)}><Trash /></Button>
                 </div>
               ))}
-              <Button type="button" onClick={() => appendService({ name: '', description: '' })}>Add Certificate</Button>
+              <Button type="button" onClick={() => appendService({ name: '', description: '', certificateUrl: '' })}>Add Certificate</Button>
             </CardContent>
           </Card>
           

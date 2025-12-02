@@ -3,6 +3,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Palette, LayoutTemplate, CodeXml, Clapperboard, Star, Loader, Award } from 'lucide-react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
+import Link from 'next/link';
 
 const certificateIconMap: { [key: string]: React.ReactNode } = {
   'UI/UX Design': <Palette className="h-8 w-8 text-accent" />,
@@ -22,6 +23,20 @@ export default function CertificatesSection() {
     
     const { data: services, isLoading } = useCollection(servicesColRef);
 
+    const CertificateCard = ({ service }: { service: any }) => (
+      <Card className="transform-gpu bg-background/30 transition-all duration-300 hover:bg-card hover:shadow-2xl hover:shadow-primary/20 flex flex-col">
+        <CardHeader>
+          <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-primary/10">
+            {certificateIconMap[service.name] || <Award className="h-8 w-8 text-accent" />}
+          </div>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2 flex-grow">
+          <CardTitle className="text-xl font-bold text-primary">{service.name}</CardTitle>
+          <p className="text-foreground/80">{service.description}</p>
+        </CardContent>
+      </Card>
+    );
+
   return (
     <section id="certificates" className="w-full bg-background py-24 sm:py-32">
       <div className="container">
@@ -38,18 +53,13 @@ export default function CertificatesSection() {
             </div>
           ) : (
             services?.map((service) => (
-            <Card key={service.id} className="transform-gpu bg-background/30 transition-all duration-300 hover:bg-card hover:shadow-2xl hover:shadow-primary/20">
-              <CardHeader>
-                <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-primary/10">
-                  {certificateIconMap[service.name] || <Award className="h-8 w-8 text-accent" />}
-                </div>
-
-              </CardHeader>
-              <CardContent className="flex flex-col gap-2">
-                <CardTitle className="text-xl font-bold text-primary">{service.name}</CardTitle>
-                <p className="text-foreground/80">{service.description}</p>
-              </CardContent>
-            </Card>
+              service.certificateUrl ? (
+                <Link key={service.id} href={service.certificateUrl} target="_blank" rel="noopener noreferrer" className="flex">
+                  <CertificateCard service={service} />
+                </Link>
+              ) : (
+                <CertificateCard key={service.id} service={service} />
+              )
           )))}
         </div>
       </div>
