@@ -25,6 +25,19 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Trash } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import React from 'react';
+
 
 const profileSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -165,12 +178,20 @@ export default function AdminDashboard() {
     const item = fields[index];
     if (item.id && firestore) {
         const docRef = doc(firestore, `users/${userId}/${collectionName}`, item.id);
+        // This immediately removes the item from the UI form state.
+        removeFn(index);
+        // Then, it sends the delete command to Firestore.
+        // This optimistic update makes the UI feel faster.
         deleteDocumentNonBlocking(docRef);
+        toast({
+          title: "Item removed",
+          description: "The item has been removed from your portfolio."
+        })
+
+    } else {
+       // If there's no ID, it's a new item that only exists in the form state.
+       removeFn(index);
     }
-    // This immediately removes the item from the UI form state.
-    // The underlying data source from `useCollection` will update shortly after,
-    // but this prevents the item from reappearing.
-    removeFn(index);
   }
 
 
@@ -207,7 +228,23 @@ export default function AdminDashboard() {
                   <FormField control={form.control} name={`education.${index}.major`} render={({ field }) => (<FormItem><FormLabel>Major</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`education.${index}.graduationYear`} render={({ field }) => (<FormItem><FormLabel>Graduation Year</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`education.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove('education', removeEducation, educationFields, index)}><Trash /></Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2"><Trash /></Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This action cannot be undone. This will permanently delete this item.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleRemove('education', removeEducation, educationFields, index)}>Continue</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               ))}
               <Button type="button" onClick={() => appendEducation({ institution: '', degree: '', major: '', graduationYear: new Date().getFullYear(), description: '' })}>Add Education</Button>
@@ -221,7 +258,23 @@ export default function AdminDashboard() {
                 <div key={field.id} className="space-y-2 p-4 border rounded-md relative">
                   <FormField control={form.control} name={`skills.${index}.name`} render={({ field }) => (<FormItem><FormLabel>Skill Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`skills.${index}.level`} render={({ field }) => (<FormItem><FormLabel>Proficiency Level (0-100)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove('skills', removeSkill, skillsFields, index)}><Trash /></Button>
+                   <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2"><Trash /></Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This action cannot be undone. This will permanently delete this item.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleRemove('skills', removeSkill, skillsFields, index)}>Continue</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               ))}
               <Button type="button" onClick={() => appendSkill({ name: '', level: 80 })}>Add Skill</Button>
@@ -236,7 +289,23 @@ export default function AdminDashboard() {
                   <FormField control={form.control} name={`services.${index}.name`} render={({ field }) => (<FormItem><FormLabel>Certificate Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`services.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`services.${index}.certificateUrl`} render={({ field }) => (<FormItem><FormLabel>Certificate URL</FormLabel><FormControl><Input placeholder="https://example.com/certificate.pdf" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove('services', removeService, servicesFields, index)}><Trash /></Button>
+                   <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2"><Trash /></Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This action cannot be undone. This will permanently delete this item.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleRemove('services', removeService, servicesFields, index)}>Continue</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               ))}
               <Button type="button" onClick={() => appendService({ name: '', description: '', certificateUrl: '' })}>Add Certificate</Button>
@@ -252,7 +321,23 @@ export default function AdminDashboard() {
                   <FormField control={form.control} name={`projects.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`projects.${index}.image`} render={({ field }) => (<FormItem><FormLabel>Image URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`projects.${index}.liveDemoUrl`} render={({ field }) => (<FormItem><FormLabel>Live Demo URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove('projects', removeProject, projectsFields, index)}><Trash /></Button>
+                   <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2"><Trash /></Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This action cannot be undone. This will permanently delete this item.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleRemove('projects', removeProject, projectsFields, index)}>Continue</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               ))}
               <Button type="button" onClick={() => appendProject({ title: '', description: '', image: '' })}>Add Project</Button>
