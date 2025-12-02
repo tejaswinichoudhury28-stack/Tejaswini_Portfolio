@@ -161,9 +161,7 @@
       },
       "required": [
         "id",
-        "userProfileId",
-        "name",
-        "description"
+        "userProfileId"
       ]
     },
     "Project": {
@@ -332,3 +330,4 @@
     "reasoning": "The Firestore structure is designed to manage Tejaswini's portfolio data, ensuring clear separation of concerns, secure access, and scalability. It leverages path-based ownership for user-specific data. There is no collaborative data, so no membership maps are required. Since only admins should be able to update this information, we create a roles_admin document based on UID to control access.\n\n**Authorization Independence**: Path-based ownership `/users/{userId}/*` provides Authorization Independence because security rules can validate ownership based on the path without needing to `get()` data from other documents.\n\n**Segregation**: Each entity type (Education, Skill, Service, Project) is stored in its own collection under the user's document. This segregation allows applying specific security rules to each entity type, following the principle of homogeneous security posture.\n\n**QAPs**: The structure enables secure `list` operations by scoping all data to the user's document, ensuring that a user can only list data they own. Admin user can be authorized to list data from all user profiles."
   }
 }
+    
