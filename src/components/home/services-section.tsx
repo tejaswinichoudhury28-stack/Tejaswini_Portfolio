@@ -43,9 +43,10 @@ export default function ServicesSection() {
                 <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-primary/10">
                   {serviceIconMap[service.name] || <Star className="h-8 w-8 text-accent" />}
                 </div>
+
               </CardHeader>
               <CardContent className="flex flex-col gap-2">
-                <CardTitle className="text-xl font-bold text-primary">{service.title}</CardTitle>
+                <CardTitle className="text-xl font-bold text-primary">{service.name}</CardTitle>
                 <p className="text-foreground/80">{service.description}</p>
               </CardContent>
             </Card>

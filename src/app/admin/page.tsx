@@ -24,6 +24,7 @@ import {
 } from '@/firebase/non-blocking-updates';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Trash } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const profileSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -78,6 +79,7 @@ type FormData = z.infer<typeof formSchema>;
 export default function AdminDashboard() {
   const firestore = useFirestore();
   const { user } = useUser();
+  const { toast } = useToast();
   const userId = 'tejaswini_choudhury'; // Hardcoded for this specific portfolio
 
   const userProfileRef = useMemoFirebase(
@@ -150,7 +152,10 @@ export default function AdminDashboard() {
       setDocumentNonBlocking(ref, { ...item, userProfileId: userId, id: ref.id }, { merge: true });
     });
 
-    alert('Portfolio updated successfully!');
+    toast({
+      title: 'Success!',
+      description: 'Your portfolio has been updated.',
+    });
   };
   
   const handleRemove = (removeFn: (index: number) => void, fields: {id?: string}[], index: number) => {
