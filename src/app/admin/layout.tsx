@@ -1,15 +1,22 @@
 'use client';
 import Link from 'next/link';
-import {
-  Home,
-  Package2,
-} from 'lucide-react';
+import { Home, Package2, LogOut } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { useUser } from '@/firebase';
+import { useUser, useAuth } from '@/firebase';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Loader } from 'lucide-react';
+import { signOut } from 'firebase/auth';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { CircleUser } from 'lucide-react';
 
 export default function AdminLayout({
   children,
@@ -17,6 +24,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const { user, isUserLoading } = useUser();
+  const auth = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -32,6 +40,14 @@ export default function AdminLayout({
     }
   }, [user, isUserLoading, router, pathname]);
 
+  const handleSignOut = () => {
+    if (auth) {
+      signOut(auth).catch(error => {
+        console.error('Sign out error', error);
+      });
+    }
+  };
+
   // While loading, show a full-screen loader.
   if (isUserLoading) {
     return (
@@ -44,13 +60,13 @@ export default function AdminLayout({
   // If there's no user and we're not on the login page, the redirect is in flight.
   // Showing a loader here prevents a flash of the dashboard.
   if (!user && pathname !== '/admin/login') {
-     return (
+    return (
       <div className="flex min-h-screen w-full items-center justify-center">
         <Loader className="h-10 w-10 animate-spin text-primary" />
       </div>
     );
   }
-  
+
   // Do not render the sidebar layout for the login page
   if (pathname === '/admin/login') {
     return <>{children}</>;
@@ -79,7 +95,30 @@ export default function AdminLayout({
           </div>
         </div>
       </div>
-      <div className="flex flex-col">{children}</div>
+      <div className="flex flex-col">
+        <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6">
+          <div className="w-full flex-1">
+            {/* Can add search or other header elements here */}
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="secondary" size="icon" className="rounded-full">
+                <CircleUser className="h-5 w-5" />
+                <span className="sr-only">Toggle user menu</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleSignOut}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Log out</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </header>
+        {children}
+      </div>
     </div>
   );
 }
