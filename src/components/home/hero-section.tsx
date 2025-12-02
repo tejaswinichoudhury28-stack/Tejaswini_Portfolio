@@ -42,15 +42,11 @@ export default function HeroSection() {
                          alt={profile.name || 'Profile picture'}
                          width={384}
                          height={384}
-                         className="object-cover w-full h-full"
-                         style={{
-                           clipPath: 'path("M232.5 59.5C198.5 25.5 102.5 -20.5 41.5 32C-19.5 84.5 13.5 204 41.5 241C69.5 278 191.5 298 232.5 264C273.5 230 266.5 93.5 232.5 59.5Z")'
-                         }}
+                         className="object-cover w-full h-full rounded-full"
                        />
                     )}
                     {!profile?.profilePicture && (
-                        <div className="w-full h-full bg-muted flex items-center justify-center text-4xl font-bold"
-                             style={{clipPath: 'path("M232.5 59.5C198.5 25.5 102.5 -20.5 41.5 32C-19.5 84.5 13.5 204 41.5 241C69.5 278 191.5 298 232.5 264C273.5 230 266.5 93.5 232.5 59.5Z")'}}
+                        <div className="w-full h-full bg-muted flex items-center justify-center text-4xl font-bold rounded-full"
                         >
                             {profile?.name?.charAt(0) || 'T'}
                         </div>
