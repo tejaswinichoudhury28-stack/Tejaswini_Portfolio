@@ -2,16 +2,31 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Menu, X, Code } from 'lucide-react';
+import {
+  Menu,
+  X,
+  Code,
+  User,
+  Star,
+  Briefcase,
+  Folder,
+  Mail,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 const navLinks = [
-  { href: '#about', label: 'About' },
-  { href: '#skills', label: 'Skills' },
-  { href: '#services', label: 'Services' },
-  { href: '#portfolio', label: 'Portfolio' },
-  { href: '#contact', label: 'Contact' },
+  { href: '#about', label: 'About', icon: <User className="h-5 w-5" /> },
+  { href: '#skills', label: 'Skills', icon: <Star className="h-5 w-5" /> },
+  { href: '#services', label: 'Services', icon: <Briefcase className="h-5 w-5" /> },
+  { href: '#portfolio', label: 'Portfolio', icon: <Folder className="h-5 w-5" /> },
+  { href: '#contact', label: 'Contact', icon: <Mail className="h-5 w-5" /> },
 ];
 
 export default function Header() {
@@ -24,17 +39,28 @@ export default function Header() {
           <Code className="h-6 w-6 text-primary" />
         </Link>
         
-        <nav className="hidden flex-1 items-center space-x-6 text-sm font-medium md:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-foreground/60 transition-colors hover:text-foreground/80"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        <TooltipProvider>
+          <nav className="hidden flex-1 items-center space-x-2 md:flex">
+            {navLinks.map((link) => (
+              <Tooltip key={link.href}>
+                <TooltipTrigger asChild>
+                  <Button asChild variant="ghost" size="icon">
+                    <Link
+                      href={link.href}
+                      aria-label={link.label}
+                      className="text-foreground/60 transition-colors hover:text-foreground/80"
+                    >
+                      {link.icon}
+                    </Link>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{link.label}</p>
+                </TooltipContent>
+              </Tooltip>
+            ))}
+          </nav>
+        </TooltipProvider>
         
         <div className="flex flex-1 items-center justify-end space-x-4">
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
@@ -47,18 +73,25 @@ export default function Header() {
             <SheetContent side="right">
               <Link href="/" className="mr-6 flex items-center space-x-2">
                 <Code className="h-6 w-6 text-primary" />
-                <span className="font-bold">Tejaswini's Canvas</span>
               </Link>
-              <div className="mt-6 flex flex-col space-y-4">
+              <div className="mt-6 flex flex-col space-y-2">
                 {navLinks.map((link) => (
-                  <Link
+                  <Button
                     key={link.href}
-                    href={link.href}
-                    className="text-lg font-medium text-foreground/80 transition-colors hover:text-foreground"
-                    onClick={() => setIsMobileMenuOpen(false)}
+                    asChild
+                    variant="ghost"
+                    className="justify-start gap-3"
                   >
-                    {link.label}
-                  </Link>
+                    <Link
+                      href={link.href}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      {link.icon}
+                      <span className="text-lg font-medium text-foreground/80 transition-colors hover:text-foreground">
+                        {link.label}
+                      </span>
+                    </Link>
+                  </Button>
                 ))}
               </div>
               <Button asChild className="mt-8 w-full">
