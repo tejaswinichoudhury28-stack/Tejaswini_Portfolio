@@ -1,5 +1,5 @@
 'use client';
-import { Mail, Phone, MapPin, Instagram, Linkedin, Loader } from 'lucide-react';
+import { Mail, MapPin, Loader } from 'lucide-react';
 import { ContactForm } from './contact-form';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -22,24 +22,6 @@ export default function ContactSection() {
           label: 'Email',
           value: profile.email,
           href: `mailto:${profile.email}`,
-        },
-        {
-          icon: <Phone className="h-6 w-6 text-primary" />,
-          label: 'Phone',
-          value: profile.phone,
-          href: `tel:${profile.phone}`,
-        },
-        {
-          icon: <Instagram className="h-6 w-6 text-primary" />,
-          label: 'Instagram',
-          value: profile.instagram,
-          href: `https://www.instagram.com/${profile.instagram.replace('@','')}`,
-        },
-        {
-          icon: <Linkedin className="h-6 w-6 text-primary" />,
-          label: 'LinkedIn',
-          value: profile.linkedin.split('/').filter(Boolean).pop(), // extract username
-          href: profile.linkedin,
         },
         {
           icon: <MapPin className="h-6 w-6 text-primary" />,
@@ -75,23 +57,25 @@ export default function ContactSection() {
           ) : (
             <div className="flex flex-col gap-y-8">
             {contactDetails.map((detail) => (
-              <div key={detail.label} className="flex gap-x-4">
-                <div className="flex h-12 w-12 flex-none items-center justify-center rounded-lg bg-primary/10">
-                  {detail.icon}
+              detail.value && (
+                <div key={detail.label} className="flex gap-x-4">
+                  <div className="flex h-12 w-12 flex-none items-center justify-center rounded-lg bg-primary/10">
+                    {detail.icon}
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-foreground">{detail.label}</h3>
+                    <p className="mt-1 text-foreground/80">
+                      {detail.href ? (
+                        <a href={detail.href} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+                          {detail.value}
+                        </a>
+                      ) : (
+                        detail.value
+                      )}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-semibold text-foreground">{detail.label}</h3>
-                  <p className="mt-1 text-foreground/80">
-                    {detail.href ? (
-                      <a href={detail.href} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
-                        {detail.value}
-                      </a>
-                    ) : (
-                      detail.value
-                    )}
-                  </p>
-                </div>
-              </div>
+              )
             ))}
           </div>
           )}
