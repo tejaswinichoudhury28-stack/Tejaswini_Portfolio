@@ -102,7 +102,7 @@ service cloud.firestore {
                       && request.resource.data.userProfileId == userId;
         allow update: if isAdmin() && resource != null
                       && request.resource.data.userProfileId == resource.data.userProfileId;
-        allow delete: if isAdmin() && resource != null;
+        allow delete: if isAdmin();
       }
     }
 
