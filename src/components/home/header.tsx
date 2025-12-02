@@ -35,12 +35,12 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 max-w-screen-2xl items-center">
-        <Link href="/" className="mr-6 flex items-center space-x-2">
+        <Link href="/" className="flex items-center space-x-2 md:flex-1">
           <Code className="h-6 w-6 text-primary" />
         </Link>
         
         <TooltipProvider>
-          <nav className="hidden flex-1 items-center space-x-2 md:flex">
+          <nav className="hidden items-center justify-center space-x-2 md:flex">
             {navLinks.map((link) => (
               <Tooltip key={link.href}>
                 <TooltipTrigger asChild>
@@ -87,16 +87,13 @@ export default function Header() {
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
                       {link.icon}
-                      <span className="sr-only text-lg font-medium text-foreground/80 transition-colors hover:text-foreground">
+                      <span className="text-lg font-medium text-foreground/80 transition-colors hover:text-foreground">
                         {link.label}
                       </span>
                     </Link>
                   </Button>
                 ))}
               </div>
-              <Button asChild className="mt-8 w-full">
-                <a href="#contact" onClick={() => setIsMobileMenuOpen(false)}>Hire Me</a>
-              </Button>
             </SheetContent>
           </Sheet>
         </div>
