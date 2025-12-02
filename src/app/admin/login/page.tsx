@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -10,14 +10,12 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuth } from '@/firebase';
+import { useAuth, useUser } from '@/firebase';
 import {
   initiateEmailSignIn,
   initiateEmailSignUp,
 } from '@/firebase/non-blocking-login';
 import { useRouter } from 'next/navigation';
-import { useUser } from '@/firebase';
-import { useEffect } from 'react';
 
 export default function LoginForm() {
   const [email, setEmail] = useState('');
@@ -27,10 +25,12 @@ export default function LoginForm() {
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
+    // If the user is already logged in, redirect them to the admin dashboard.
     if (!isUserLoading && user) {
       router.push('/admin');
     }
   }, [user, isUserLoading, router]);
+
 
   const handleSignIn = () => {
     initiateEmailSignIn(auth, email, password);
@@ -39,6 +39,12 @@ export default function LoginForm() {
   const handleSignUp = () => {
     initiateEmailSignUp(auth, email, password);
   };
+  
+  // While the user state is loading, you can optionally show a minimal loader or nothing.
+  // The main layout will handle the primary loading experience.
+  if (isUserLoading) {
+    return null; // Or a minimal loader if you prefer
+  }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">

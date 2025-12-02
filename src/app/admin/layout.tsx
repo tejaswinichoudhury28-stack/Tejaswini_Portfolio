@@ -1,28 +1,15 @@
 'use client';
 import Link from 'next/link';
 import {
-  Bell,
   Home,
-  LineChart,
-  Package,
   Package2,
-  Settings,
-  ShoppingCart,
-  Users,
 } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { useUser } from '@/firebase';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { Loader } from 'lucide-react';
 
 export default function AdminLayout({
   children,
@@ -31,20 +18,44 @@ export default function AdminLayout({
 }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
+    // If still loading, don't do anything yet.
+    if (isUserLoading) {
+      return;
+    }
+    // If not loading and no user, redirect to login page,
+    // but don't do it if we are already on the login page.
+    if (!user && pathname !== '/admin/login') {
       router.push('/admin/login');
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, router, pathname]);
 
-  if (isUserLoading || !user) {
+  // While loading, show a full-screen loader.
+  if (isUserLoading) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center">
-        <p>Loading...</p>
+        <Loader className="h-10 w-10 animate-spin text-primary" />
       </div>
     );
   }
+
+  // If there's no user and we're not on the login page, the redirect is in flight.
+  // Showing a loader here prevents a flash of the dashboard.
+  if (!user && pathname !== '/admin/login') {
+     return (
+      <div className="flex min-h-screen w-full items-center justify-center">
+        <Loader className="h-10 w-10 animate-spin text-primary" />
+      </div>
+    );
+  }
+  
+  // Do not render the sidebar layout for the login page
+  if (pathname === '/admin/login') {
+    return <>{children}</>;
+  }
+
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-muted/40 md:block">
