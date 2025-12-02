@@ -228,16 +228,16 @@ export default function AdminDashboard() {
           </Card>
 
           <Card>
-            <CardHeader><CardTitle>Services</CardTitle></CardHeader>
+            <CardHeader><CardTitle>My Certificates</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               {servicesFields.map((field, index) => (
                 <div key={field.id} className="space-y-2 p-4 border rounded-md relative">
-                  <FormField control={form.control} name={`services.${index}.name`} render={({ field }) => (<FormItem><FormLabel>Service Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`services.${index}.name`} render={({ field }) => (<FormItem><FormLabel>Certificate Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`services.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove('services', removeService, servicesFields, index)}><Trash /></Button>
                 </div>
               ))}
-              <Button type="button" onClick={() => appendService({ name: '', description: '' })}>Add Service</Button>
+              <Button type="button" onClick={() => appendService({ name: '', description: '' })}>Add Certificate</Button>
             </CardContent>
           </Card>
           
