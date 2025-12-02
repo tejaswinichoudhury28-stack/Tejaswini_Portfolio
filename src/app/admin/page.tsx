@@ -194,6 +194,33 @@ export default function AdminDashboard() {
 
   }, [firestore, userId, toast, form]);
 
+  useEffect(() => {
+    // TEMPORARY: This will clear the projects collection.
+    const clearProjects = async () => {
+      if (firestore) {
+        const projectsCollection = collection(firestore, `users/${userId}/projects`);
+        const projectsSnapshot = await getDocs(projectsCollection);
+        if (!projectsSnapshot.empty) {
+          const batch = writeBatch(firestore);
+          projectsSnapshot.docs.forEach((doc) => {
+            batch.delete(doc.ref);
+          });
+          await batch.commit();
+          toast({
+            title: "Projects Cleared",
+            description: "All project entries have been removed. This message will be removed next.",
+          });
+          // Set the form state correctly for the current session.
+          form.setValue('projects', []);
+        }
+      }
+    };
+
+    // Run once.
+    clearProjects();
+
+  }, [firestore, userId, toast, form]);
+
 
   const onSubmit: SubmitHandler<FormData> = (data) => {
     if (!firestore || !user) return;
@@ -233,21 +260,12 @@ export default function AdminDashboard() {
 
     if (itemId && firestore) {
       const docRef = doc(firestore, `users/${userId}/${collectionName}`, itemId);
-      deleteDocumentNonBlocking(docRef)
-        .then(() => {
-          removeFn(index); // Remove from React Hook Form state
-          toast({
-            title: "Item removed",
-            description: "The item has been permanently removed from your portfolio."
-          });
-        })
-        .catch(() => {
-           toast({
-            variant: "destructive",
-            title: "Error",
-            description: "Could not remove the item. Please try again."
-          });
-        });
+      deleteDocumentNonBlocking(docRef);
+      removeFn(index); // Optimistically remove from UI
+      toast({
+          title: "Item removed",
+          description: "The item has been permanently removed from your portfolio."
+      });
     } else {
        // If it has no ID, it's a new, unsaved item. Just remove from UI.
        removeFn(index);
@@ -416,4 +434,3 @@ export default function AdminDashboard() {
   );
 }
 
-    
