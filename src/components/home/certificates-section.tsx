@@ -1,17 +1,17 @@
 'use client';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Palette, LayoutTemplate, CodeXml, Clapperboard, Star, Loader } from 'lucide-react';
+import { Palette, LayoutTemplate, CodeXml, Clapperboard, Star, Loader, Award } from 'lucide-react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
-const serviceIconMap: { [key: string]: React.ReactNode } = {
+const certificateIconMap: { [key: string]: React.ReactNode } = {
   'UI/UX Design': <Palette className="h-8 w-8 text-accent" />,
   'Web Design': <LayoutTemplate className="h-8 w-8 text-accent" />,
   'Full-Stack Development': <CodeXml className="h-8 w-8 text-accent" />,
   'Template Design': <Clapperboard className="h-8 w-8 text-accent" />,
 };
 
-export default function ServicesSection() {
+export default function CertificatesSection() {
     const firestore = useFirestore();
     const userId = 'tejaswini_choudhury';
   
@@ -23,12 +23,12 @@ export default function ServicesSection() {
     const { data: services, isLoading } = useCollection(servicesColRef);
 
   return (
-    <section id="services" className="w-full bg-background py-24 sm:py-32">
+    <section id="certificates" className="w-full bg-background py-24 sm:py-32">
       <div className="container">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Services I Offer</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">My Certificates</h2>
           <p className="mt-2 text-lg leading-8 text-foreground/60">
-            Crafting digital solutions tailored to your needs.
+            A showcase of my certifications and qualifications.
           </p>
         </div>
         <div className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-8 sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-4">
@@ -41,7 +41,7 @@ export default function ServicesSection() {
             <Card key={service.id} className="transform-gpu bg-background/30 transition-all duration-300 hover:bg-card hover:shadow-2xl hover:shadow-primary/20">
               <CardHeader>
                 <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-primary/10">
-                  {serviceIconMap[service.name] || <Star className="h-8 w-8 text-accent" />}
+                  {certificateIconMap[service.name] || <Award className="h-8 w-8 text-accent" />}
                 </div>
 
               </CardHeader>

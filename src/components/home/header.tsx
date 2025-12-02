@@ -12,6 +12,7 @@ import {
   Folder,
   Mail,
   Shield,
+  Award,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -25,7 +26,7 @@ import {
 const navLinks = [
   { href: '#about', label: 'About', icon: <User className="h-5 w-5" /> },
   { href: '#skills', label: 'Skills', icon: <Star className="h-5 w-5" /> },
-  { href: '#services', label: 'Services', icon: <Briefcase className="h-5 w-5" /> },
+  { href: '#certificates', label: 'Certificates', icon: <Award className="h-5 w-5" /> },
   { href: '#portfolio', label: 'Portfolio', icon: <Folder className="h-5 w-5" /> },
   { href: '#contact', label: 'Contact', icon: <Mail className="h-5 w-5" /> },
 ];
