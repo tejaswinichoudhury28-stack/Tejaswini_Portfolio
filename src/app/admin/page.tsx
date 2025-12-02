@@ -76,6 +76,8 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
+type CollectionName = 'education' | 'skills' | 'services' | 'projects';
+
 export default function AdminDashboard() {
   const firestore = useFirestore();
   const { user } = useUser();
@@ -158,26 +160,16 @@ export default function AdminDashboard() {
     });
   };
   
-  const handleRemove = (collectionName: string, removeFn: (index: number) => void, fields: {id?: string}[], index: number) => {
+  const handleRemove = (collectionName: CollectionName, removeFn: (index: number) => void, fields: {id?: string}[], index: number) => {
     const item = fields[index];
     if (item.id && firestore) {
         const docRef = doc(firestore, `users/${userId}/${collectionName}`, item.id);
         deleteDocumentNonBlocking(docRef);
-        // After deletion, the real-time listener will trigger a data update.
-        // We call remove from react-hook-form to ensure the UI updates immediately
-        // and doesn't show the removed item while waiting for the listener.
-        removeFn(index);
-
-        // To be absolutely sure the form state is in sync after a delete,
-        // we can reset the form with the latest data.
-        form.reset({
-          ...form.getValues(),
-          [collectionName]: fields.filter((_, i) => i !== index)
-        });
-    } else {
-        // If the item doesn't have an ID, it only exists in the local form state
-        removeFn(index);
     }
+    // This immediately removes the item from the UI form state.
+    // The underlying data source from `useCollection` will update shortly after,
+    // but this prevents the item from reappearing.
+    removeFn(index);
   }
 
 
