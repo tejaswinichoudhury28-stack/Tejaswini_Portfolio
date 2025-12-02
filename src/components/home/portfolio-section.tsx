@@ -37,7 +37,7 @@ export default function PortfolioSection() {
     <section id="portfolio" className="w-full bg-card py-24 sm:py-32">
       <div className="container">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">My Portfolio</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">My Projects</h2>
           <p className="mt-2 text-lg leading-8 text-foreground/60">
             A selection of projects I've worked on.
           </p>
