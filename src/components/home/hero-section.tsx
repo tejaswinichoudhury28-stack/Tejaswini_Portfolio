@@ -1,8 +1,8 @@
 'use client';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
+import Image from 'next/image';
 
 export default function HeroSection() {
   const firestore = useFirestore();
@@ -33,14 +33,29 @@ export default function HeroSection() {
 
       <div className="container relative z-10 grid grid-cols-1 items-center gap-x-8 gap-y-12 md:grid-cols-2">
         <div className="flex justify-center md:justify-start">
-            <div className="relative">
-                 <div className="absolute -inset-2 rounded-full bg-primary/50 blur-2xl"></div>
-                 <Avatar className="relative h-64 w-64 border-4 border-primary/50 shadow-lg md:h-80 md:w-80">
+            <div className="relative group">
+                <div className="absolute -inset-2 rounded-full bg-primary/50 blur-2xl opacity-75 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="relative w-64 h-64 md:w-80 md:h-80">
                     {profile?.profilePicture && (
-                        <AvatarImage src={profile.profilePicture} alt={profile.name} />
+                       <Image
+                         src={profile.profilePicture}
+                         alt={profile.name || 'Profile picture'}
+                         width={320}
+                         height={320}
+                         className="object-cover w-full h-full"
+                         style={{
+                           clipPath: 'path("M232.5 59.5C198.5 25.5 102.5 -20.5 41.5 32C-19.5 84.5 13.5 204 41.5 241C69.5 278 191.5 298 232.5 264C273.5 230 266.5 93.5 232.5 59.5Z")'
+                         }}
+                       />
                     )}
-                    <AvatarFallback>{profile?.name?.charAt(0) || 'T'}</AvatarFallback>
-                </Avatar>
+                    {!profile?.profilePicture && (
+                        <div className="w-full h-full bg-muted flex items-center justify-center text-4xl font-bold"
+                             style={{clipPath: 'path("M232.5 59.5C198.5 25.5 102.5 -20.5 41.5 32C-19.5 84.5 13.5 204 41.5 241C69.5 278 191.5 298 232.5 264C273.5 230 266.5 93.5 232.5 59.5Z")'}}
+                        >
+                            {profile?.name?.charAt(0) || 'T'}
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
 
