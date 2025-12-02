@@ -31,27 +31,35 @@ export default function HeroSection() {
         ></div>
       </div>
 
-      <div className="container relative z-10 flex flex-col items-center text-center">
-        <Avatar className="h-40 w-40 border-4 border-primary/50 shadow-lg">
-          {profile?.profilePicture && (
-            <AvatarImage src={profile.profilePicture} alt={profile.name} />
-          )}
-          <AvatarFallback>{profile?.name?.charAt(0) || 'T'}</AvatarFallback>
-        </Avatar>
-        <h1 className="mt-6 font-headline text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
-          {profile?.name}
-        </h1>
-        <p className="mt-2 text-xl text-primary">{profile?.title}</p>
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-foreground/80">
-          {profile?.tagline}
-        </p>
-        <div className="mt-10 flex items-center justify-center gap-x-6">
-          <Button asChild size="lg" className="shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow">
-            <a href="#portfolio">View My Work</a>
-          </Button>
-          <Button asChild variant="outline" size="lg">
-            <a href="#contact">Contact Me</a>
-          </Button>
+      <div className="container relative z-10 grid grid-cols-1 items-center gap-x-8 gap-y-12 md:grid-cols-2">
+        <div className="flex justify-center md:justify-start">
+            <div className="relative">
+                 <div className="absolute -inset-2 rounded-full bg-primary/50 blur-2xl"></div>
+                 <Avatar className="relative h-64 w-64 border-4 border-primary/50 shadow-lg md:h-80 md:w-80">
+                    {profile?.profilePicture && (
+                        <AvatarImage src={profile.profilePicture} alt={profile.name} />
+                    )}
+                    <AvatarFallback>{profile?.name?.charAt(0) || 'T'}</AvatarFallback>
+                </Avatar>
+            </div>
+        </div>
+
+        <div className="flex flex-col items-center text-center md:items-start md:text-left">
+            <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
+            {profile?.name}
+            </h1>
+            <p className="mt-2 text-xl text-primary">{profile?.title}</p>
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-foreground/80">
+            {profile?.tagline}
+            </p>
+            <div className="mt-10 flex items-center justify-center gap-x-6 md:justify-start">
+            <Button asChild size="lg" className="shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow">
+                <a href="#portfolio">View My Work</a>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+                <a href="#contact">Contact Me</a>
+            </Button>
+            </div>
         </div>
       </div>
 
