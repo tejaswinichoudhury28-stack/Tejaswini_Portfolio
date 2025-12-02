@@ -50,7 +50,7 @@ export default function HeroSection() {
             <a href="#portfolio">View My Work</a>
           </Button>
           <Button asChild variant="outline" size="lg">
-            <a href="#contact">Hire Me</a>
+            <a href="#contact">Contact Me</a>
           </Button>
         </div>
       </div>
