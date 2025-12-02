@@ -11,6 +11,7 @@ import {
   Briefcase,
   Folder,
   Mail,
+  Shield,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -28,6 +29,9 @@ const navLinks = [
   { href: '#portfolio', label: 'Portfolio', icon: <Folder className="h-5 w-5" /> },
   { href: '#contact', label: 'Contact', icon: <Mail className="h-5 w-5" /> },
 ];
+
+const adminLink = { href: '/admin', label: 'Admin', icon: <Shield className="h-5 w-5" /> };
+
 
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -63,6 +67,24 @@ export default function Header() {
         </TooltipProvider>
         
         <div className="flex flex-1 items-center justify-end space-x-4">
+          <TooltipProvider>
+             <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button asChild variant="ghost" size="icon">
+                    <Link
+                      href={adminLink.href}
+                      aria-label={adminLink.label}
+                      className="text-foreground/60 transition-colors hover:text-foreground/80"
+                    >
+                      {adminLink.icon}
+                    </Link>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{adminLink.label}</p>
+                </TooltipContent>
+              </Tooltip>
+          </TooltipProvider>
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden">
@@ -93,6 +115,21 @@ export default function Header() {
                     </Link>
                   </Button>
                 ))}
+                 <Button
+                    asChild
+                    variant="ghost"
+                    className="justify-start gap-3"
+                  >
+                    <Link
+                      href={adminLink.href}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      {adminLink.icon}
+                      <span className="text-lg font-medium text-foreground/80 transition-colors hover:text-foreground">
+                        {adminLink.label}
+                      </span>
+                    </Link>
+                  </Button>
               </div>
             </SheetContent>
           </Sheet>
