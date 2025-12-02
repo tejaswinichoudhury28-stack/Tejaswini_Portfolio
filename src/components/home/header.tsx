@@ -87,7 +87,7 @@ export default function Header() {
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
                       {link.icon}
-                      <span className="text-lg font-medium text-foreground/80 transition-colors hover:text-foreground">
+                      <span className="sr-only text-lg font-medium text-foreground/80 transition-colors hover:text-foreground">
                         {link.label}
                       </span>
                     </Link>
