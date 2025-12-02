@@ -1,5 +1,5 @@
 'use client';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Palette, LayoutTemplate, CodeXml, Clapperboard, Star, Loader, Award } from 'lucide-react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
@@ -25,22 +25,26 @@ export default function CertificatesSection() {
     const { data: services, isLoading } = useCollection(servicesColRef);
 
     const CertificateCard = ({ service }: { service: any }) => (
-      <Card className="transform-gpu bg-background/30 transition-all duration-300 hover:bg-card hover:shadow-2xl hover:shadow-primary/20 flex flex-col">
-        <CardHeader>
-          <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-primary/10">
-            {service.certificateUrl ? (
-                <div className="relative h-16 w-16">
-                    <Image src={service.certificateUrl} alt={`${service.name} certificate`} layout="fill" objectFit="cover" className="rounded-lg" />
-                </div>
-            ) : (
-                certificateIconMap[service.name] || <Award className="h-8 w-8 text-accent" />
-            )}
-          </div>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2 flex-grow">
-          <CardTitle className="text-xl font-bold text-primary">{service.name}</CardTitle>
-          <p className="text-foreground/80">{service.description}</p>
-        </CardContent>
+      <Card className="group relative flex flex-col overflow-hidden rounded-lg bg-card shadow-lg transition-transform duration-300 ease-in-out hover:-translate-y-2">
+        <div className="relative aspect-[4/3] w-full">
+          {service.certificateUrl ? (
+            <Image 
+              src={service.certificateUrl} 
+              alt={`${service.name} certificate`} 
+              fill
+              className="object-cover"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-muted">
+              {certificateIconMap[service.name] || <Award className="h-16 w-16 text-muted-foreground/50" />}
+            </div>
+          )}
+           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+        </div>
+        <CardFooter className="absolute bottom-0 z-10 w-full flex-col items-start bg-gradient-to-t from-black/90 to-transparent p-4 transition-all duration-300">
+          <CardTitle className="text-lg font-bold text-white group-hover:text-primary">{service.name}</CardTitle>
+          <p className="mt-1 text-sm text-gray-300">{service.description}</p>
+        </CardFooter>
       </Card>
     );
 
@@ -53,7 +57,7 @@ export default function CertificatesSection() {
             A showcase of my certifications and qualifications.
           </p>
         </div>
-        <div className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-8 sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-4">
+        <div className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-8 sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-3">
           {isLoading ? (
              <div className="col-span-full flex justify-center items-center">
               <Loader className="h-10 w-10 animate-spin text-primary" />
