@@ -158,16 +158,26 @@ export default function AdminDashboard() {
     });
   };
   
-  const handleRemove = (removeFn: (index: number) => void, fields: {id?: string}[], index: number) => {
+  const handleRemove = (collectionName: string, removeFn: (index: number) => void, fields: {id?: string}[], index: number) => {
     const item = fields[index];
     if (item.id && firestore) {
-        const collectionName = (removeFn.toString().includes('Education') ? 'education' : 
-                               removeFn.toString().includes('Skill') ? 'skills' : 
-                               removeFn.toString().includes('Service') ? 'services' : 'projects');
         const docRef = doc(firestore, `users/${userId}/${collectionName}`, item.id);
         deleteDocumentNonBlocking(docRef);
+        // After deletion, the real-time listener will trigger a data update.
+        // We call remove from react-hook-form to ensure the UI updates immediately
+        // and doesn't show the removed item while waiting for the listener.
+        removeFn(index);
+
+        // To be absolutely sure the form state is in sync after a delete,
+        // we can reset the form with the latest data.
+        form.reset({
+          ...form.getValues(),
+          [collectionName]: fields.filter((_, i) => i !== index)
+        });
+    } else {
+        // If the item doesn't have an ID, it only exists in the local form state
+        removeFn(index);
     }
-    removeFn(index);
   }
 
 
@@ -204,7 +214,7 @@ export default function AdminDashboard() {
                   <FormField control={form.control} name={`education.${index}.major`} render={({ field }) => (<FormItem><FormLabel>Major</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`education.${index}.graduationYear`} render={({ field }) => (<FormItem><FormLabel>Graduation Year</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`education.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove(removeEducation, educationFields, index)}><Trash /></Button>
+                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove('education', removeEducation, educationFields, index)}><Trash /></Button>
                 </div>
               ))}
               <Button type="button" onClick={() => appendEducation({ institution: '', degree: '', major: '', graduationYear: new Date().getFullYear(), description: '' })}>Add Education</Button>
@@ -218,7 +228,7 @@ export default function AdminDashboard() {
                 <div key={field.id} className="space-y-2 p-4 border rounded-md relative">
                   <FormField control={form.control} name={`skills.${index}.name`} render={({ field }) => (<FormItem><FormLabel>Skill Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`skills.${index}.level`} render={({ field }) => (<FormItem><FormLabel>Proficiency Level (0-100)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove(removeSkill, skillsFields, index)}><Trash /></Button>
+                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove('skills', removeSkill, skillsFields, index)}><Trash /></Button>
                 </div>
               ))}
               <Button type="button" onClick={() => appendSkill({ name: '', level: 80 })}>Add Skill</Button>
@@ -232,7 +242,7 @@ export default function AdminDashboard() {
                 <div key={field.id} className="space-y-2 p-4 border rounded-md relative">
                   <FormField control={form.control} name={`services.${index}.name`} render={({ field }) => (<FormItem><FormLabel>Service Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`services.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove(removeService, servicesFields, index)}><Trash /></Button>
+                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove('services', removeService, servicesFields, index)}><Trash /></Button>
                 </div>
               ))}
               <Button type="button" onClick={() => appendService({ name: '', description: '' })}>Add Service</Button>
@@ -248,7 +258,7 @@ export default function AdminDashboard() {
                   <FormField control={form.control} name={`projects.${index}.description`} render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`projects.${index}.image`} render={({ field }) => (<FormItem><FormLabel>Image URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`projects.${index}.liveDemoUrl`} render={({ field }) => (<FormItem><FormLabel>Live Demo URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove(removeProject, projectsFields, index)}><Trash /></Button>
+                  <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2" onClick={() => handleRemove('projects', removeProject, projectsFields, index)}><Trash /></Button>
                 </div>
               ))}
               <Button type="button" onClick={() => appendProject({ title: '', description: '', image: '' })}>Add Project</Button>
