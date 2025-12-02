@@ -7,7 +7,7 @@ const skills = [
     icon: <CodeXml className="h-10 w-10 text-primary" />,
   },
   {
-    name: 'UI/UX Design',
+    name: 'HTML',
     icon: <Palette className="h-10 w-10 text-primary" />,
   },
   {
