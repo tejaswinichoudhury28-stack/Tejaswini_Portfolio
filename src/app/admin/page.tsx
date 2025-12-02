@@ -166,62 +166,6 @@ export default function AdminDashboard() {
   const { fields: servicesFields, append: appendService, remove: removeService } = useFieldArray({ control: form.control, name: "services" });
   const { fields: projectsFields, append: appendProject, remove: removeProject } = useFieldArray({ control: form.control, name: "projects" });
 
-  useEffect(() => {
-    // TEMPORARY: This will clear the services collection.
-    const clearServices = async () => {
-      if (firestore) {
-        const servicesCollection = collection(firestore, `users/${userId}/services`);
-        const servicesSnapshot = await getDocs(servicesCollection);
-        if (!servicesSnapshot.empty) {
-          const batch = writeBatch(firestore);
-          servicesSnapshot.docs.forEach((doc) => {
-            batch.delete(doc.ref);
-          });
-          await batch.commit();
-          toast({
-            title: "Certificates Cleared",
-            description: "All certificate entries have been removed. This message will be removed next.",
-          });
-          // We can't force a reload of the useCollection hook data easily, 
-          // but this sets the form state correctly for the current session.
-          form.setValue('services', []);
-        }
-      }
-    };
-
-    // Run once.
-    clearServices();
-
-  }, [firestore, userId, toast, form]);
-
-  useEffect(() => {
-    // TEMPORARY: This will clear the projects collection.
-    const clearProjects = async () => {
-      if (firestore) {
-        const projectsCollection = collection(firestore, `users/${userId}/projects`);
-        const projectsSnapshot = await getDocs(projectsCollection);
-        if (!projectsSnapshot.empty) {
-          const batch = writeBatch(firestore);
-          projectsSnapshot.docs.forEach((doc) => {
-            batch.delete(doc.ref);
-          });
-          await batch.commit();
-          toast({
-            title: "Projects Cleared",
-            description: "All project entries have been removed. This message will be removed next.",
-          });
-          // Set the form state correctly for the current session.
-          form.setValue('projects', []);
-        }
-      }
-    };
-
-    // Run once.
-    clearProjects();
-
-  }, [firestore, userId, toast, form]);
-
-
   const onSubmit: SubmitHandler<FormData> = (data) => {
     if (!firestore || !user) return;
     
@@ -433,4 +377,3 @@ export default function AdminDashboard() {
     </main>
   );
 }
-
