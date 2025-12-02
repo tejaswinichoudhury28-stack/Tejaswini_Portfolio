@@ -32,9 +32,6 @@ const profileSchema = z.object({
   profilePicture: z.string().url('Must be a valid URL'),
   bio: z.string().min(1, 'Bio is required'),
   email: z.string().email(),
-  phone: z.string(),
-  instagram: z.string(),
-  linkedin: z.string().url('Must be a valid URL'),
   location: z.string(),
 });
 
@@ -113,7 +110,7 @@ export default function AdminDashboard() {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     values: {
-      profile: profileData || { name: '', title: '', tagline: '', profilePicture: '', bio: '', email: '', phone: '', instagram: '', linkedin: '', location: '' },
+      profile: profileData || { name: '', title: '', tagline: '', profilePicture: '', bio: '', email: '', location: '' },
       education: educationData || [],
       skills: skillsData || [],
       services: servicesData || [],
@@ -188,9 +185,6 @@ export default function AdminDashboard() {
               <FormField control={form.control} name="profile.profilePicture" render={({ field }) => (<FormItem><FormLabel>Profile Picture URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
               <FormField control={form.control} name="profile.bio" render={({ field }) => (<FormItem><FormLabel>Bio</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
               <FormField control={form.control} name="profile.email" render={({ field }) => (<FormItem><FormLabel>Email</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-              <FormField control={form.control} name="profile.phone" render={({ field }) => (<FormItem><FormLabel>Phone</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-              <FormField control={form.control} name="profile.instagram" render={({ field }) => (<FormItem><FormLabel>Instagram</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-              <FormField control={form.control} name="profile.linkedin" render={({ field }) => (<FormItem><FormLabel>LinkedIn URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
               <FormField control={form.control} name="profile.location" render={({ field }) => (<FormItem><FormLabel>Location</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
             </CardContent>
           </Card>
