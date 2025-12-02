@@ -77,7 +77,7 @@ const projectSchema = z.object({
   title: z.string().min(1, 'Project title is required'),
   description: z.string().min(1, 'Description is required'),
   image: z.string().url('Must be a valid URL'),
-  liveDemoUrl: z.string().url('Must be a valid URL').optional(),
+  liveDemoUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
 });
 
 const formSchema = z.object({
@@ -91,6 +91,28 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 type CollectionName = 'education' | 'skills' | 'services' | 'projects';
+
+// Function to recursively convert undefined values to null
+function convertUndefinedToNull(obj: any) {
+  if (obj === null || obj === undefined) {
+    return null;
+  }
+  if (Array.isArray(obj)) {
+    return obj.map(item => convertUndefinedToNull(item));
+  }
+  if (typeof obj === 'object') {
+    const newObj: { [key: string]: any } = {};
+    for (const key in obj) {
+      if (Object.prototype.hasOwnProperty.call(obj, key)) {
+        const value = obj[key];
+        newObj[key] = (value === undefined) ? null : convertUndefinedToNull(value);
+      }
+    }
+    return newObj;
+  }
+  return obj;
+}
+
 
 export default function AdminDashboard() {
   const firestore = useFirestore();
@@ -146,24 +168,26 @@ export default function AdminDashboard() {
 
   const onSubmit: SubmitHandler<FormData> = (data) => {
     if (!firestore || !user) return;
+    
+    const cleanedData = convertUndefinedToNull(data);
 
     // Update profile
-    setDocumentNonBlocking(doc(firestore, `users/${userId}`), { ...data.profile, id: userId }, { merge: true });
+    setDocumentNonBlocking(doc(firestore, `users/${userId}`), { ...cleanedData.profile, id: userId }, { merge: true });
 
     // Update subcollections
-    data.education.forEach(item => {
+    cleanedData.education.forEach(item => {
       const ref = item.id ? doc(firestore, `users/${userId}/education`, item.id) : doc(collection(firestore, `users/${userId}/education`));
       setDocumentNonBlocking(ref, { ...item, userProfileId: userId, id: ref.id }, { merge: true });
     });
-    data.skills.forEach(item => {
+    cleanedData.skills.forEach(item => {
       const ref = item.id ? doc(firestore, `users/${userId}/skills`, item.id) : doc(collection(firestore, `users/${userId}/skills`));
       setDocumentNonBlocking(ref, { ...item, userProfileId: userId, id: ref.id }, { merge: true });
     });
-    data.services.forEach(item => {
+    cleanedData.services.forEach(item => {
       const ref = item.id ? doc(firestore, `users/${userId}/services`, item.id) : doc(collection(firestore, `users/${userId}/services`));
       setDocumentNonBlocking(ref, { ...item, userProfileId: userId, id: ref.id }, { merge: true });
     });
-    data.projects.forEach(item => {
+    cleanedData.projects.forEach(item => {
       const ref = item.id ? doc(firestore, `users/${userId}/projects`, item.id) : doc(collection(firestore, `users/${userId}/projects`));
       setDocumentNonBlocking(ref, { ...item, userProfileId: userId, id: ref.id }, { merge: true });
     });
@@ -343,7 +367,7 @@ export default function AdminDashboard() {
                   </AlertDialog>
                 </div>
               ))}
-              <Button type="button" onClick={() => appendProject({ title: '', description: '', image: '' })}>Add Project</Button>
+              <Button type="button" onClick={() => appendProject({ title: '', description: '', image: '', liveDemoUrl: '' })}>Add Project</Button>
             </CardContent>
           </Card>
 
