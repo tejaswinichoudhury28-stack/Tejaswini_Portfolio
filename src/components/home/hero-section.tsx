@@ -1,0 +1,55 @@
+import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+
+export default function HeroSection() {
+  const profileImage = PlaceHolderImages.find(img => img.id === 'profile-picture');
+
+  return (
+    <section id="home" className="relative w-full overflow-hidden py-24 sm:py-32 md:py-40">
+      <div className="absolute inset-0 bg-grid-zinc-700/[0.2] [mask-image:linear-gradient(to_bottom,white_5%,transparent_100%)]"></div>
+      <div 
+        className="absolute inset-x-0 top-[-10rem] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[-20rem]"
+        aria-hidden="true"
+      >
+        <div 
+          className="relative left-1/2 -z-10 aspect-[1155/678] w-[36.125rem] max-w-none -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-[#3DF2FF] to-[#BE29EC] opacity-30 sm:left-[calc(50%-30rem)] sm:w-[72.1875rem]"
+        ></div>
+      </div>
+
+      <div className="container relative z-10 flex flex-col items-center text-center">
+        <Avatar className="h-32 w-32 border-4 border-primary/50 shadow-lg">
+          {profileImage && (
+            <AvatarImage src={profileImage.imageUrl} alt={profileImage.description} data-ai-hint={profileImage.imageHint} />
+          )}
+          <AvatarFallback>TC</AvatarFallback>
+        </Avatar>
+        <h1 className="mt-6 font-headline text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
+          Tejaswini Choudhury
+        </h1>
+        <p className="mt-2 text-xl text-primary">Template Designer</p>
+        <p className="mt-6 max-w-2xl text-lg leading-8 text-foreground/80">
+          Crafting modern digital experiences with clean design and powerful functionality.
+        </p>
+        <div className="mt-10 flex items-center justify-center gap-x-6">
+          <Button asChild size="lg" className="shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow">
+            <a href="#portfolio">View My Work</a>
+          </Button>
+          <Button asChild variant="outline" size="lg">
+            <a href="#contact">Hire Me</a>
+          </Button>
+        </div>
+      </div>
+
+       <div 
+        className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
+        aria-hidden="true"
+      >
+        <div 
+          className="relative left-[calc(50%+3rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 bg-gradient-to-tr from-[#3DF2FF] to-[#BE29EC] opacity-30 sm:left-[calc(50%+36rem)] sm:w-[72.1875rem]"
+        ></div>
+      </div>
+    </section>
+  );
+}
