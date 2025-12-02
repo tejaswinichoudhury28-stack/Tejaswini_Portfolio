@@ -38,10 +38,6 @@ export default function Header() {
         </nav>
         
         <div className="flex flex-1 items-center justify-end space-x-4">
-          <Button asChild className="hidden md:flex">
-            <a href="#contact">Hire Me</a>
-          </Button>
-
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden">
