@@ -32,7 +32,7 @@ export default function HeroSection() {
       </div>
 
       <div className="container relative z-10 flex flex-col items-center text-center">
-        <Avatar className="h-32 w-32 border-4 border-primary/50 shadow-lg">
+        <Avatar className="h-40 w-40 border-4 border-primary/50 shadow-lg">
           {profile?.profilePicture && (
             <AvatarImage src={profile.profilePicture} alt={profile.name} />
           )}
