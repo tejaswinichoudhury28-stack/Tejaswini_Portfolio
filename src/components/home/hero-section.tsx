@@ -31,7 +31,7 @@ export default function HeroSection() {
         ></div>
       </div>
 
-      <div className="container relative z-10 grid grid-cols-1 items-center gap-x-8 gap-y-12 md:grid-cols-2">
+      <div className="container relative z-10 grid grid-cols-1 items-center gap-x-4 gap-y-12 md:grid-cols-2">
         <div className="flex justify-center md:justify-start">
             <div className="relative group">
                 <div className="absolute -inset-2 rounded-full bg-primary/50 blur-2xl opacity-75 group-hover:opacity-100 transition-opacity duration-300"></div>
